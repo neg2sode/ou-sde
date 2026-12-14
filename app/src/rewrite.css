@@ -293,3 +293,7 @@ body.contents-page { overflow: auto; -webkit-user-select: text; user-select: tex
 .chapter-card .ch-about { font-size: 16px; line-height: 1.55; color: var(--secondary-text); }
 .chapter-card .ch-go { align-self: flex-end; font-weight: 600; font-size: 16px; }
 @media (max-width: 600px) { .contents { padding-top: 40px; } .contents h1 { font-size: 30px; } }
+
+/* Next appears only once a screen's point has landed */
+.btn-next { transition: opacity 0.35s ease, transform 0.35s ease, background 0.4s, color 0.4s; }
+.btn-next.waiting { opacity: 0; transform: translateY(6px); pointer-events: none; }

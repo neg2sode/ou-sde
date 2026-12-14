@@ -4,6 +4,10 @@ Times are UTC+8; most recent first. New entries go at the top.
 
 ## 2026-12-15
 
+### 04:47 · Next waits; smoother screen changes
+- Next is hidden until a screen has shown everything that matters, then appears filled. Screens finished once show it straight away on return. The progress dots still allow skipping.
+- Moving between screens: the old screen slips out, then the new one slides in from the direction of travel; the two never overlap.
+
 ### 04:32 · One page per chapter
 - Each chapter has its own address: `/ou-sde/1/` opens Chapter 1 at its first screen, for sharing chapters one at a time.
 - The address names the screen (`/1/#7`), so a reload keeps the place and any screen can be linked.

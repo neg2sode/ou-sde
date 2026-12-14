@@ -95,7 +95,13 @@ button:focus-visible, [tabindex]:focus-visible{ outline: 2px solid var(--accent)
   background-size: 24px 24px;
 }
 .content-host{ position: relative; flex: 1 1 auto; min-height: 0; }
-.content{ position: absolute; inset: 0; animation: fade-in 0.28s ease; }
+.content{ position: absolute; inset: 0; transition: opacity 0.3s ease 0.16s, transform 0.34s cubic-bezier(0.22, 0.7, 0.25, 1) 0.16s; }
+/* Screen to screen: the old one slips out (0.16 s), then the new one slides in; they never overlap. */
+.content.from-r{ opacity: 0; transform: translateX(18px); }
+.content.from-l{ opacity: 0; transform: translateX(-18px); }
+.content.leaving{ pointer-events: none; transition: opacity 0.16s ease, transform 0.16s ease; }
+.content.to-l{ opacity: 0; transform: translateX(-12px); }
+.content.to-r{ opacity: 0; transform: translateX(12px); }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 
 /* ---------- top bar ---------- */
@@ -182,7 +188,7 @@ button:focus-visible, [tabindex]:focus-visible{ outline: 2px solid var(--accent)
 .box-bw{ background: var(--backward-fill); border-radius: 12px; padding: 12px 16px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .content{ animation: none; }
+  .content{ transition: none; }
 }
 
 sup{ font-size: 0.68em; line-height: 0; vertical-align: 0.6em; }

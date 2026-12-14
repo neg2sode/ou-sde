@@ -117,7 +117,23 @@ $('.wb-close').addEventListener('click', () => setWhiteboard(false));
 let at = 0, cleanups: (() => void)[] = [], current: object = {};
 let tapFn: (() => void) | null = null;
 
+// Next stays hidden until a screen has shown everything that matters (ctx.nextPrimary(true)).
+// Screens already finished once show it straight away, so going back never means redoing taps.
+// The progress dots still let a reader jump anywhere.
+const DONE = `ch${CH}-done`;
+const done = new Set<number>();
+try { (JSON.parse(localStorage.getItem(DONE) ?? '[]') as number[]).forEach(i => done.add(i)); } catch { /* private mode */ }
+function showNext() {
+  next.classList.remove('waiting');
+  next.classList.add('primary');
+  if (!done.has(at)) {
+    done.add(at);
+    try { localStorage.setItem(DONE, JSON.stringify([...done])); } catch { /* private mode */ }
+  }
+}
+
 function go(i: number) {
+  const dir = i >= at ? 1 : -1, first = !host.firstElementChild;
   cleanups.forEach(f => f());
   cleanups = [];
   tapFn = null;
@@ -129,12 +145,18 @@ function go(i: number) {
   const mine = {};
   current = mine;
 
-  host.replaceChildren();
+  // The old screen slides out one way while the new one slides in from the other.
+  host.querySelectorAll<HTMLElement>(':scope > .content:not(.leaving)').forEach(old => {
+    old.classList.add('leaving', dir > 0 ? 'to-l' : 'to-r');
+    setTimeout(() => old.remove(), reduced ? 0 : 200);
+  });
   const el = document.createElement('div');
-  el.className = 'content';
+  el.className = `content${first || reduced ? '' : dir > 0 ? ' from-r' : ' from-l'}`;
   host.append(el);
+  if (!first && !reduced) requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('from-r', 'from-l')));
   mid.replaceChildren();
   next.classList.remove('primary');
+  next.classList.add('waiting');
   next.textContent = at < SCREENS.length - 1 ? 'Next →' : NEXT_CH ? `Chapter ${NEXT_CH.n} →` : 'All chapters';
   back.hidden = at === 0;
   $('.bar-where').innerHTML = `Chapter ${CH} · <span class="muted">${SCREENS[at].title}</span>`;
@@ -145,7 +167,7 @@ function go(i: number) {
   const live = () => current === mine;
   const ctx: RCtx = {
     el,
-    nextPrimary: on => { if (live()) next.classList.toggle('primary', on); },
+    nextPrimary: on => { if (live() && on) showNext(); },
     centre: a => {
       if (!live()) return null;
       mid.replaceChildren();
@@ -183,6 +205,7 @@ function go(i: number) {
     reduced,
   };
   SCREENS[at].run(ctx);
+  if (done.has(at)) showNext();
 }
 
 function tapped() {
@@ -211,7 +234,7 @@ addEventListener('keydown', e => {
     if (e.key === 'Escape' && !e.defaultPrevented) setWhiteboard(false);
     return;
   }
-  if (e.key === 'ArrowRight') { if (at < SCREENS.length - 1) next.click(); }
+  if (e.key === 'ArrowRight') { if (at < SCREENS.length - 1 && !next.classList.contains('waiting')) next.click(); }
   else if (e.key === 'ArrowLeft' && at > 0) back.click();
   else if (e.key === 'p' || e.key === 'P') setWhiteboard(!wbOpen);
   else if (e.key === 'Escape' && wbOpen) setWhiteboard(false);
