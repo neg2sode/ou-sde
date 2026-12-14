@@ -1,0 +1,11 @@
+# Private notes: design decisions, dark-mode notes. Never committed.
+/private/
+
+# The design handoff and the owner's ink module stay out of the repo.
+/handoff/
+/ink-board/
+
+node_modules/
+dist/
+.DS_Store
+*.log

@@ -1,0 +1,63 @@
+--- ../../ink-board/ink-board.js	2026-12-14 20:49:14
++++ ink-board/ink-board.js	2026-12-14 21:06:08
+@@ -103,6 +103,9 @@
+   const opts = Object.assign({
+     id: '', toolbar: true, input: 'auto', storage: true, pageWidth: 1000,
+     theme: 'auto', paper: '', pens: null,
++    // [walk patch] transparent: clear instead of painting paper, so the board can lie over a page.
++    // [walk patch] fixed: no scrolling or zooming, so ink stays registered to what lies under it.
++    transparent: false, fixed: false,
+   }, options || {});
+   if (!ID_RE.test(String(opts.id))) throw new TypeError('createBoard: id must be 1-200 characters of letters, digits and . : @ / _ -');
+   const ID = String(opts.id);
+@@ -209,13 +212,14 @@
+   // Zoom so board point (ax, ay) sits under local point (cx, cy); a pan is
+   // the same with an unchanged zoom.
+   function zoomTo(z, ax, ay, cx, cy) {
++    if (opts.fixed) return;
+     zoom = clampZoom(z);
+     layout();
+     place(ax * s - cx, ay * s - cy);
+     schedule();
+     queueSave();
+   }
+-  function scrollBy(dx, dy) { place(vx + dx, vy + dy); schedule(); queueSave(); }
++  function scrollBy(dx, dy) { if (opts.fixed) return; place(vx + dx, vy + dy); schedule(); queueSave(); }
+ 
+   function resize() {
+     const r = surface.getBoundingClientRect();
+@@ -388,7 +392,7 @@
+     if (dy < 0) rects.push([0, Hd + dy, Wd, -dy]); else if (dy > 0) rects.push([0, 0, Wd, dy]);
+     if (dx < 0) rects.push([Wd + dx, 0, -dx, Hd]); else if (dx > 0) rects.push([0, 0, dx, Hd]);
+     ctx.fillStyle = paper;
+-    for (const r of rects) ctx.fillRect(r[0], r[1], r[2], r[3]);
++    for (const r of rects) opts.transparent ? ctx.clearRect(r[0], r[1], r[2], r[3]) : ctx.fillRect(r[0], r[1], r[2], r[3]);
+     for (const g of pending) {
+       for (const r of g.rects) { r[0] += dx; r[1] += dy; }
+       g.rects = g.rects.filter(r => r[0] < Wd && r[1] < Hd && r[0] + r[2] > 0 && r[1] + r[3] > 0);
+@@ -430,7 +434,7 @@
+     cox = offX(); coy = offY(); since = 0;
+     ctx.setTransform(1, 0, 0, 1, 0, 0);
+     ctx.fillStyle = paper;
+-    ctx.fillRect(0, 0, cv.width, cv.height);
++    if (opts.transparent) ctx.clearRect(0, 0, cv.width, cv.height); else ctx.fillRect(0, 0, cv.width, cv.height);
+     pageTransform(ctx);
+     const x0 = vx / s, x1 = (vx + W) / s, y0 = vy / s, y1 = (vy + H) / s;
+     for (const st of list) {
+@@ -937,7 +941,7 @@
+ 
+   // Momentum after a flick, decelerating like iOS scrolling.
+   function startFling() {
+-    if (samples.length < 2) return;
++    if (opts.fixed || samples.length < 2) return;
+     const a = samples[0], b = samples[samples.length - 1], dt = b.t - a.t;
+     if (dt <= 0 || performance.now() - b.t > 60) return;
+     let fx = (b.x - a.x) / dt, fy = (b.y - a.y) / dt;
+@@ -959,6 +963,7 @@
+   // Wheel and trackpad: scroll the board; at its top or bottom the page
+   // scrolls instead. Ctrl/⌘ + wheel (and Chrome's trackpad pinch) zooms.
+   function wheel(e) {
++    if (opts.fixed) return;
+     const r = rect(), cx = e.clientX - r.left, cy = e.clientY - r.top;
+     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? H : 1;
+     if (e.ctrlKey || e.metaKey) {

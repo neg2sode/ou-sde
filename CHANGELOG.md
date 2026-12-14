@@ -1,0 +1,58 @@
+# Changelog
+
+Times are UTC+8; most recent first. New entries go at the top.
+
+## 2026-12-15
+
+### 04:20 · Chapter one complete; repository and deployment
+- The rewrite becomes the main app (`app/index.html`). The original walk is moved to `app/legacy/` as reference only: not built, deployed or tested.
+- Old-only styles removed (ink overlay, bracket bar, crowd bars, price tags, zoom tiles, placeholder and phone cards).
+- New test suite (`app/test/model.test.ts`): P's rows, π_t = π₀Pᵗ, the worked entries, parity, the mean and variance formulas, the binomial limit.
+- Git repository, GitHub Actions build and test, deployment to GitHub Pages.
+
+### 04:10 · Smooth stage swaps
+- Tap-to-continue on the mean, variance and binomial screens now crossfades, with heights gliding instead of jumping. Fixes a class-name clash that briefly restyled the text mid-swap.
+
+### 04:05 · Mean, variance, binomial: refinements
+- The mean is written 𝔼[Kₜ] throughout (no extra symbol).
+- The binomial screen says plainly that higher moments are skipped (the same method works, P keeps (k − N/2)ᵐ within degree m), argues for the binomial from symmetric moves between arrangements, and states that all arrangements equally likely means independent fair coins.
+
+### 03:55 · Screens 14–16: the mean, the variance, the binomial
+- 𝔼[K_{t+1}] = (π_t P)f = π_t(Pf), with Pf = (1 − 2/N)f + 𝟏, giving 𝔼[Kₜ] = N/2 (1 − (1 − 2/N)ᵗ).
+- Var(Kₜ) = N/4 + (1 − 4/N)ᵗ N(N − 1)/4 − (1 − 2/N)²ᵗ N²/4, from G(k) = (k − N/2)².
+- The limits N/2 and N/4 match Binomial(N, ½); a heuristic for why.
+
+### 03:40 · F and f
+- The function is a capital F, its column vector a bold lower-case f (f_k = F(k)), defined with an example before any equation uses it.
+- Moments are used directly. The "any average" screen gets a prominent panel and seven example functions. The moments screen steps t from 0 to 200 to show the mean approaching 25.
+
+### 03:25 · Screens 10–13: many steps, moments, 𝔼[F(Kₜ)], the column vector
+- π_t = π₀Pᵗ; why moments; 𝔼[F(Kₜ)] = Σₖ F(k) π_t(k); 𝔼[F(Kₜ)] = π_t f = π₀Pᵗ f.
+- Matrix tables separate indices (labels) from entries (values).
+
+### 03:05 · The matrix P, explained before it is used
+- Each step is a matrix multiplication: why (weighted sums with fixed weights), building P row by row, P_kj = P(k → j) with direction shown on the matrix, a worked check of one entry, and the direction of time from π_t to π_{t+1}.
+
+### 02:55 · Notation and definitions
+- Kₜ for the count at step t; π_t = Law(Kₜ), called a row vector; π_t(k) = P(Kₜ = k). Probabilities printed as 1.0, .0, .181. Each new symbol arrives in a definition card.
+
+### 02:50 · Screens 5–9: from one run to the distribution
+- Kₜ as a random variable; its distribution at a fixed step (discrete, with the even/odd gaps); the distribution as a row vector; one step for the whole row; the matrix P.
+- Pages follow the owner's dark-mode rules: colour-scheme metas, pre-paint background, conditional Dark Reader lock, no hard-coded colours outside the palette.
+
+### 02:20 · Opening refined
+- Title "Let's consider this model:"; k, N − k and N named prominently; each pick chooses a side, by chance.
+- Plain language throughout; no narration of what the picture already shows.
+
+### 01:45 · Tap anywhere, whiteboard, meaning over narration
+- Tap anywhere (or Space) advances the animation; no labelled step buttons.
+- Writing moves to a whiteboard drawer beside the presentation, one per screen.
+- The page is scaled with CSS zoom instead of a transform.
+
+### 01:05 · The rewrite begins
+- A new opening, four screens: the model (50 balls, a line, one random pick per step), tapping through single steps, why a step is chance, then letting it run to see the count settle near 25.
+
+## 2026-12-14
+
+### The original walk
+- The first build from the design handoff: the shell, the ten anchor screens, and Chapter 3 (continuous time) in full. Later judged to tell the story the wrong way and archived in `app/legacy/`.
