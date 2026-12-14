@@ -11,16 +11,30 @@ npm run build      # static site in dist/
 
 Deployed by GitHub Actions to <https://neg2sode.github.io/ou-sde/> on every push to `main`.
 
+## Chapters and links
+
+Each chapter has its own page, so chapters can be shared one at a time:
+
+- `https://neg2sode.github.io/ou-sde/` is the contents page, one card per published chapter.
+- `https://neg2sode.github.io/ou-sde/1/` opens Chapter 1 at its first screen.
+- `…/1/#7` opens screen 7. The address follows the reader, so a reload keeps the place and any screen can be linked.
+- The last screen's button goes to the next chapter if it's published, otherwise back to the contents.
+
+To publish a new chapter: add its screens to `CHAPTER_SCREENS` in `src/screens.ts`, its title to `src/chapters.ts`, and a page `app/<n>/index.html` (copy `app/1/index.html`, change `data-chapter` and the title). The build picks up every numbered folder.
+
 ## Layout
 
 ```
-index.html         the page: colour-scheme metas, pre-paint background, conditional Dark Reader lock
+index.html         the contents page (colour-scheme metas, pre-paint background, conditional Dark Reader lock)
+1/index.html       Chapter 1's page (data-chapter="1"); one folder per chapter
 src/
-  main.ts          boot: a phone-sized screen gets one card asking for a desktop or an iPad; otherwise it loads walk.ts
+  contents.ts      the contents page: a card per chapter
+  chapters.ts      chapter titles and summaries (no screens)
+  main.ts          a chapter page's boot: a phone-sized screen gets one card asking for a desktop or an iPad; otherwise it loads walk.ts
   walk.ts          the frame: 1280 × 800 scaled with CSS zoom, progress, sound, whiteboard drawer, Back/Next, tap anywhere
   scene.ts         the balls and the line; the world that carries from screen to screen
   ui.ts            the exact maths (π_t, P, one step), the page template, small helpers
-  screens.ts       1–4: the model, one step, the pick is chance, let it run
+  screens.ts       1–4: the model, one step, the pick is chance, let it run; CHAPTER_SCREENS
   screens2.ts      5–9: K_t, its distribution, π_t as a row vector, one step, the matrix P
   screens3.ts      10–13: π₀Pᵗ, moments, 𝔼[F(K_t)], F as a column vector f
   screens4.ts      14–16: the mean, the variance, the binomial limit

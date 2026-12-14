@@ -1,7 +1,8 @@
 // The frame: progress, sound, a whiteboard, Back / Next, tap anywhere.
 import { createBoard, type Board } from '../vendor/ink-board/ink-board.js';
 import * as sound from './sound';
-import { SCREENS } from './screens';
+import { CHAPTER_SCREENS } from './screens';
+import { chapter } from './chapters';
 
 export interface Btn { label: string; onClick: () => void; primary?: boolean }
 export interface RCtx {
@@ -21,7 +22,11 @@ export interface RCtx {
 }
 export type RScreen = { title: string; run: (ctx: RCtx) => void };
 
-const W = 1280, H = 800, POS = 'rewrite-pos';
+const W = 1280, H = 800;
+// Which chapter this page is (app/<n>/index.html sets data-chapter), and its screens.
+const CH = Number(document.body.dataset.chapter) || 1;
+const SCREENS = CHAPTER_SCREENS[CH] ?? CHAPTER_SCREENS[1];
+const NEXT_CH = chapter(CH + 1);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PEN_SVG = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16l1-4 8-8 3 3-8 8-4 1z" fill="none" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 const muteSvg = (m: boolean) => `<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3z" fill="none" stroke-width="1.6" stroke-linejoin="round"/>${m
@@ -95,7 +100,7 @@ async function openBoard() {
   wbBoard.replaceChildren();
   wbWhere.textContent = SCREENS[at].title;
   try {
-    board = createBoard(wbBoard, { id: `rewrite-s${at}`, toolbar: true, input: 'auto', label: `Whiteboard for ${SCREENS[at].title}` });
+    board = createBoard(wbBoard, { id: `ch${CH}-s${at}`, toolbar: true, input: 'auto', label: `Whiteboard for ${SCREENS[at].title}` });
   } catch (e) { console.warn('whiteboard unavailable', e); }
 }
 function setWhiteboard(open: boolean) {
@@ -118,7 +123,9 @@ function go(i: number) {
   tapFn = null;
   host.classList.remove('tappable');
   at = Math.max(0, Math.min(SCREENS.length - 1, i));
-  try { localStorage.setItem(POS, String(at)); } catch { /* private mode */ }
+  // The address names the screen (#7 is screen 7), so a reload keeps the place
+  // and a link can point at any screen. The first screen has a clean address.
+  history.replaceState(null, '', at === 0 ? location.pathname + location.search : `#${at + 1}`);
   const mine = {};
   current = mine;
 
@@ -128,9 +135,9 @@ function go(i: number) {
   host.append(el);
   mid.replaceChildren();
   next.classList.remove('primary');
-  next.textContent = at === SCREENS.length - 1 ? 'Start over' : 'Next →';
+  next.textContent = at < SCREENS.length - 1 ? 'Next →' : NEXT_CH ? `Chapter ${NEXT_CH.n} →` : 'All chapters';
   back.hidden = at === 0;
-  $('.bar-where').innerHTML = `${SCREENS[at].title} · <span class="muted">draft</span>`;
+  $('.bar-where').innerHTML = `Chapter ${CH} · <span class="muted">${SCREENS[at].title}</span>`;
   dots.innerHTML = SCREENS.map((s, j) =>
     `<button class="anchor${j < at ? ' done' : ''}${j === at ? ' now' : ''}" title="${s.title}" data-j="${j}" aria-label="${s.title}"${j === at ? ' aria-current="step"' : ''}><i></i></button>`).join('');
   if (wbOpen) void openBoard();
@@ -188,7 +195,10 @@ host.addEventListener('click', e => {
   tapped();
 });
 
-next.addEventListener('click', () => go(at === SCREENS.length - 1 ? 0 : at + 1));
+next.addEventListener('click', () => {
+  if (at < SCREENS.length - 1) return go(at + 1);
+  location.href = NEXT_CH ? `../${NEXT_CH.n}/` : '../';
+});
 back.addEventListener('click', () => go(at - 1));
 dots.addEventListener('click', e => {
   const b = (e.target as HTMLElement).closest<HTMLElement>('[data-j]');
@@ -201,13 +211,13 @@ addEventListener('keydown', e => {
     if (e.key === 'Escape' && !e.defaultPrevented) setWhiteboard(false);
     return;
   }
-  if (e.key === 'ArrowRight') next.click();
+  if (e.key === 'ArrowRight') { if (at < SCREENS.length - 1) next.click(); }
   else if (e.key === 'ArrowLeft' && at > 0) back.click();
   else if (e.key === 'p' || e.key === 'P') setWhiteboard(!wbOpen);
   else if (e.key === 'Escape' && wbOpen) setWhiteboard(false);
   else if ((e.key === ' ' || e.key === 'Enter') && tapFn && !(e.target instanceof HTMLButtonElement)) { e.preventDefault(); tapped(); }
 });
 
-let start = 0;
-try { start = Number(localStorage.getItem(POS)) || 0; } catch { /* private mode */ }
-go(start);
+const fromHash = () => Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1);
+addEventListener('hashchange', () => { const i = fromHash(); if (i !== at) go(i); });
+go(fromHash());

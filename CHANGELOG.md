@@ -4,6 +4,12 @@ Times are UTC+8; most recent first. New entries go at the top.
 
 ## 2026-12-15
 
+### 04:32 · One page per chapter
+- Each chapter has its own address: `/ou-sde/1/` opens Chapter 1 at its first screen, for sharing chapters one at a time.
+- The address names the screen (`/1/#7`), so a reload keeps the place and any screen can be linked.
+- The site root is now a contents page with one card per published chapter. The last screen of a chapter leads to the next one, or back to the contents.
+- Whiteboards are saved per chapter and screen.
+
 ### 04:27 · Phone card
 - On a phone-sized screen the walk shows one card asking for a desktop or an iPad. The walk itself loads only on larger screens, and resizing across the threshold switches between the two.
 

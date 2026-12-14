@@ -278,3 +278,18 @@
 .phone h1 { margin: 0; font-family: var(--font-display); font-size: 30px; line-height: 1.15; }
 .phone p { margin: 0; font-size: 17px; line-height: 1.55; color: var(--secondary-text); max-width: 34em; }
 .phone .phone-eq { font-size: 22px; padding-top: 8px; }
+
+/* ---------- the contents page (site root) ---------- */
+body.contents-page { overflow: auto; -webkit-user-select: text; user-select: text; }
+.contents { max-width: 760px; margin: 0 auto; padding: 72px 24px 96px; display: flex; flex-direction: column; gap: 32px; }
+.contents h1 { margin: 0 0 12px; font-family: var(--font-display); font-size: 40px; line-height: 1.1; }
+.contents .lede { margin: 0 0 10px; font-size: 19px; line-height: 1.5; }
+.contents .chapters { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.chapter-card { display: flex; flex-direction: column; gap: 8px; padding: 24px 28px; color: inherit; text-decoration: none; transition: transform 0.15s ease; }
+.chapter-card:hover { transform: translateY(-2px); }
+.chapter-card:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.chapter-card .ch-n { font-size: 13px; color: var(--secondary-text); }
+.chapter-card .ch-title { font-family: var(--font-display); font-size: 24px; font-weight: 700; }
+.chapter-card .ch-about { font-size: 16px; line-height: 1.55; color: var(--secondary-text); }
+.chapter-card .ch-go { align-self: flex-end; font-weight: 600; font-size: 16px; }
+@media (max-width: 600px) { .contents { padding-top: 40px; } .contents h1 { font-size: 30px; } }
