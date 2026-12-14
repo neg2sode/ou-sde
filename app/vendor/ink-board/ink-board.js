@@ -17,9 +17,8 @@ import * as M from './core.js';
 import * as S from './store.js';
 
 // ---------- defaults ----------
-// [walk patch] the walk's palette: white ink (shown dark on light paper by displayColor) and the two
-// accents, green and amber; every width one level thicker; all three pens the same, medium width.
-const COLORS = ['#ffffffff', '#6fd3b6ff', '#edb447ff'];
+// [walk patch] exactly three pens, fixed colours: white and the walk's two accents, green and amber;
+// every width one level thicker; all three start at the same medium width.
 const WIDTHS = [{ name: 'Fine', w: 2.2 }, { name: 'Medium', w: 4.5 }, { name: 'Bold', w: 9 }, { name: 'Broad', w: 16 }];
 const PENS = [
   { color: '#ffffffff', width: 4.5, pressure: true },     // white
@@ -1074,7 +1073,7 @@ export function createBoard(host, options) {
     row.append(...bs);
     return { row, bs };
   }
-  let colorG, widthG, pressureIn, modeG, sizeG;
+  let widthG, pressureIn, modeG, sizeG;
   function buildBar() {
     bar = document.createElement('div');
     bar.className = 'ib-bar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Writing tools');
@@ -1100,7 +1099,7 @@ export function createBoard(host, options) {
     penPanel = document.createElement('div');
     penPanel.className = 'ib-panel'; penPanel.hidden = true;
     penPanel.setAttribute('role', 'dialog'); penPanel.setAttribute('aria-label', 'Pen settings');
-    colorG = radioGroup('Colour', COLORS.map(c => ({ cls: 'ib-swatch', label: c, style: 'background:' + c })), i => setPen({ color: COLORS[i] }));
+    // [walk patch] no colour choice: the walk gives exactly three pens, white, green and amber.
     widthG = radioGroup('Width', WIDTHS.map(w => ({ cls: 'ib-width', label: w.name, html: `<span style="height:${Math.max(1.5, w.w * 0.9)}px"></span>` })), i => setPen({ width: WIDTHS[i].w }));
     const sw = document.createElement('label');
     sw.className = 'ib-switch';
@@ -1109,7 +1108,7 @@ export function createBoard(host, options) {
     pressureIn.type = 'checkbox'; pressureIn.setAttribute('role', 'switch');
     pressureIn.addEventListener('change', () => setPen({ pressure: pressureIn.checked }));
     sw.append(pressureIn);
-    penPanel.append(colorG.row, widthG.row, sw);
+    penPanel.append(widthG.row, sw);
 
     erasePanel = document.createElement('div');
     erasePanel.className = 'ib-panel'; erasePanel.hidden = true;
@@ -1143,7 +1142,6 @@ export function createBoard(host, options) {
     bar.querySelector('.ib-undo').disabled = !undoSt.length;
     bar.querySelector('.ib-redo').disabled = !redoSt.length;
     const p = pens[active];
-    colorG.bs.forEach((b, i) => { b.setAttribute('aria-checked', String(COLORS[i] === p.c)); b.tabIndex = COLORS[i] === p.c || (i === 0 && !COLORS.includes(p.c)) ? 0 : -1; });
     widthG.bs.forEach((b, i) => { b.setAttribute('aria-checked', String(WIDTHS[i].w === p.w)); b.tabIndex = WIDTHS[i].w === p.w || (i === 0 && !WIDTHS.some(w => w.w === p.w)) ? 0 : -1; });
     pressureIn.checked = p.pr;
     modeG.bs.forEach((b, i) => { const on = (i === 1) === (eraseMode === 'area'); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
@@ -1167,7 +1165,7 @@ export function createBoard(host, options) {
     if (!(k >= 0 && k < pens.length) || !patch) return;
     const p = pens[k];
     pens[k] = normPen({
-      color: patch.color !== undefined ? patch.color : p.c,
+      color: p.c,   // [walk patch] colours are fixed
       width: patch.width !== undefined ? patch.width : p.w,
       pressure: patch.pressure !== undefined ? !!patch.pressure : p.pr,
     });
@@ -1199,7 +1197,7 @@ export function createBoard(host, options) {
       edited = data.rec ? data.rec.edited || 0 : 0;
       if (saved && Array.isArray(saved.undo)) { undoSt = saved.undo; redoSt = Array.isArray(saved.redo) ? saved.redo : []; }
       if (pensSaved && Array.isArray(pensSaved.pens)) {
-        pens = pens.map((p, i) => (pensSaved.pens[i] ? normPen(pensSaved.pens[i]) : p));
+        pens = pens.map((p, i) => (pensSaved.pens[i] ? normPen({ ...pensSaved.pens[i], color: PENS[i].color }) : p));   // [walk patch] colours are fixed
         if (Number.isInteger(pensSaved.active) && pens[pensSaved.active]) active = pensSaved.active;
       }
       if (er) { eraseMode = er.mode === 'area' ? 'area' : 'stroke'; if (ERASE_SIZES[er.size]) eraseSize = er.size; }

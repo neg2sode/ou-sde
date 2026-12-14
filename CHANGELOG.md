@@ -5,7 +5,7 @@ Times are UTC+8; most recent first. New entries go at the top.
 ## 2026-12-15
 
 ### 04:52 · Whiteboard pens
-- Three pens, all the same width (4.5): white, green and amber, the walk's two accents. On light paper each shows as its light-mode twin (near-black, #0B7A6E, #9A6200).
+- Exactly three pens with fixed colours: white, green and amber, the walk's two accents. The colour picker is gone; all three start at the same width (4.5). On light paper each shows as its light-mode twin (near-black, #0B7A6E, #9A6200).
 - Every width option is one level thicker: 2.2, 4.5, 9, 16.
 - Pen settings are saved under a new key, so the new defaults aren't hidden by settings saved before.
 
