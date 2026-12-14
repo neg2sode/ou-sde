@@ -272,3 +272,9 @@
 .trail { gap: 0; }
 .trail-row.in > div { padding-bottom: 4px; }
 @media (prefers-reduced-motion: reduce) { .xf, .xf > *, .trail-row { transition: none; } }
+
+/* ---------- phone: one card asking for a larger screen ---------- */
+.phone { position: fixed; inset: 0; background: var(--raised); padding: 48px 32px; display: flex; flex-direction: column; justify-content: center; gap: 24px; }
+.phone h1 { margin: 0; font-family: var(--font-display); font-size: 30px; line-height: 1.15; }
+.phone p { margin: 0; font-size: 17px; line-height: 1.55; color: var(--secondary-text); max-width: 34em; }
+.phone .phone-eq { font-size: 22px; padding-top: 8px; }

@@ -1,216 +1,34 @@
-// A small frame for drafting the rewritten narrative: progress, sound, a whiteboard, Back / Next.
-// It stands apart from the old walk (index.html) so the two can be compared.
+// Boot. Below tablet size the walk shows one card asking for a desktop or an iPad;
+// otherwise it loads the walk itself.
 import './styles.css';
 import './rewrite.css';
-import { createBoard, type Board } from '../vendor/ink-board/ink-board.js';
-import * as sound from './sound';
-import { SCREENS } from './screens';
 
-export interface Btn { label: string; onClick: () => void; primary?: boolean }
-export interface RCtx {
-  el: HTMLElement;
-  nextPrimary(on: boolean): void;
-  /** A quiet action in the middle of the footer; returns its button so a screen can relabel it. */
-  centre(a: Btn | null): HTMLButtonElement | null;
-  /** Make the whole screen tappable (also Space). The hint shows in the footer until the first tap. */
-  tap(fn: (() => void) | null, hint?: string): void;
-  after(ms: number, fn: () => void): void;
-  wait(ms: number): Promise<void>;
-  frame(fn: (now: number) => boolean | void): void;
-  onLeave(fn: () => void): void;
-  alive(): boolean;
-  sound: typeof sound;
-  reduced: boolean;
-}
-export type RScreen = { title: string; run: (ctx: RCtx) => void };
+const phone = matchMedia('(max-width: 699px), (max-height: 459px)');
+let started = false;
 
-const W = 1280, H = 800, POS = 'rewrite-pos';
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const PEN_SVG = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16l1-4 8-8 3 3-8 8-4 1z" fill="none" stroke-width="1.6" stroke-linejoin="round"/></svg>';
-const muteSvg = (m: boolean) => `<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3z" fill="none" stroke-width="1.6" stroke-linejoin="round"/>${m
-  ? '<path d="M13 8l4 4M17 8l-4 4" fill="none" stroke-width="1.6" stroke-linecap="round"/>'
-  : '<path d="M13 7c1.5 1.6 1.5 4.4 0 6M15.5 5c2.8 2.8 2.8 7.2 0 10" fill="none" stroke-width="1.6" stroke-linecap="round"/>'}</svg>`;
-
-const app = document.getElementById('app')!;
-app.innerHTML = `
-  <div class="viewport r-viewport">
-    <div class="stage r-stage-frame">
-      <div class="bar">
-        <div class="bar-where" style="text-align:left"></div>
-        <nav class="progress r-dots" aria-label="Progress"></nav>
-        <div class="bar-tools">
-          <span class="sound-note">This walk has sound.</span>
-          <button class="round pen" aria-label="Whiteboard (P)" aria-pressed="false">${PEN_SVG}</button>
-          <button class="round mute"></button>
-        </div>
-      </div>
-      <div class="content-host"></div>
-      <div class="footer">
-        <div><button class="btn-back">← Back</button></div>
-        <div class="mid"></div>
-        <div class="end"><button class="btn-next">Next →</button></div>
-      </div>
-    </div>
-  </div>
-  <aside class="wb" aria-label="Whiteboard" aria-hidden="true">
-    <div class="wb-head">
-      <span class="label">Whiteboard</span>
-      <span class="small muted wb-where"></span>
-      <button class="round wb-close" aria-label="Close the whiteboard (P)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke-width="1.8" stroke-linecap="round"/></svg></button>
-    </div>
-    <div class="wb-board"></div>
-  </aside>`;
-
-const $ = <T extends HTMLElement = HTMLElement>(s: string) => app.querySelector(s) as T;
-const stage = $('.stage'), host = $('.content-host'), dots = $('.r-dots'), mid = $('.mid'), mute = $('.mute');
-const back = $<HTMLButtonElement>('.btn-back'), next = $<HTMLButtonElement>('.btn-next');
-const pen = $('.pen'), wb = $('.wb'), wbBoard = $('.wb-board'), wbWhere = $('.wb-where');
-
-// Scale the 1280 × 800 frame with CSS zoom rather than a transform: the page is laid out
-// at the real size, so text stays crisp and there are no seams from a scaled layer.
-function fit() {
-  stage.style.setProperty('zoom', String(Math.min(innerWidth / W, innerHeight / H)));
-}
-addEventListener('resize', fit);
-fit();
-
-// ---------- sound ----------
-addEventListener('pointerdown', () => sound.unlock(), { capture: true });
-addEventListener('keydown', () => sound.unlock(), { capture: true });
-function renderMute(m: boolean) {
-  mute.innerHTML = muteSvg(m);
-  mute.setAttribute('aria-pressed', String(m));
-  mute.setAttribute('aria-label', m ? 'Sound is off. Turn it on' : 'Sound is on. Mute it');
-}
-renderMute(sound.isMuted());
-sound.onMute(renderMute);
-mute.addEventListener('click', () => sound.setMuted(!sound.isMuted()));
-
-// ---------- the whiteboard: its own paper beside the presentation, one per screen ----------
-let board: Board | null = null, wbOpen = false;
-async function closeBoard() {
-  const b = board;
-  board = null;
-  if (b) { await b.flush().catch(() => {}); await b.destroy(); }
-}
-async function openBoard() {
-  await closeBoard();
-  wbBoard.replaceChildren();
-  wbWhere.textContent = SCREENS[at].title;
-  try {
-    board = createBoard(wbBoard, { id: `rewrite-s${at}`, toolbar: true, input: 'auto', label: `Whiteboard for ${SCREENS[at].title}` });
-  } catch (e) { console.warn('whiteboard unavailable', e); }
-}
-function setWhiteboard(open: boolean) {
-  wbOpen = open;
-  wb.classList.toggle('open', open);
-  wb.setAttribute('aria-hidden', String(!open));
-  pen.setAttribute('aria-pressed', String(open));
-  if (open) void openBoard(); else void closeBoard();
-}
-pen.addEventListener('click', () => setWhiteboard(!wbOpen));
-$('.wb-close').addEventListener('click', () => setWhiteboard(false));
-
-// ---------- screens ----------
-let at = 0, cleanups: (() => void)[] = [], current: object = {};
-let tapFn: (() => void) | null = null;
-
-function go(i: number) {
-  cleanups.forEach(f => f());
-  cleanups = [];
-  tapFn = null;
-  host.classList.remove('tappable');
-  at = Math.max(0, Math.min(SCREENS.length - 1, i));
-  try { localStorage.setItem(POS, String(at)); } catch { /* private mode */ }
-  const mine = {};
-  current = mine;
-
-  host.replaceChildren();
-  const el = document.createElement('div');
-  el.className = 'content';
-  host.append(el);
-  mid.replaceChildren();
-  next.classList.remove('primary');
-  next.textContent = at === SCREENS.length - 1 ? 'Start over' : 'Next →';
-  back.hidden = at === 0;
-  $('.bar-where').innerHTML = `${SCREENS[at].title} · <span class="muted">draft</span>`;
-  dots.innerHTML = SCREENS.map((s, j) =>
-    `<button class="anchor${j < at ? ' done' : ''}${j === at ? ' now' : ''}" title="${s.title}" data-j="${j}" aria-label="${s.title}"${j === at ? ' aria-current="step"' : ''}><i></i></button>`).join('');
-  if (wbOpen) void openBoard();
-
-  const live = () => current === mine;
-  const ctx: RCtx = {
-    el,
-    nextPrimary: on => { if (live()) next.classList.toggle('primary', on); },
-    centre: a => {
-      if (!live()) return null;
-      mid.replaceChildren();
-      if (!a) return null;
-      const b = document.createElement('button');
-      b.className = a.primary ? 'btn-primary' : 'btn-next';
-      b.textContent = a.label;
-      b.addEventListener('click', a.onClick);
-      mid.append(b);
-      return b;
-    },
-    tap: (fn, hint) => {
-      if (!live()) return;
-      tapFn = fn;
-      host.classList.toggle('tappable', !!fn);
-      mid.replaceChildren();
-      if (fn && hint) {
-        const h = document.createElement('div');
-        h.className = 'tap-hint';
-        h.innerHTML = `<span class="pulse" aria-hidden="true"></span>${hint}`;
-        mid.append(h);
-      }
-    },
-    after: (ms, fn) => { const t = setTimeout(() => live() && fn(), ms); cleanups.push(() => clearTimeout(t)); },
-    wait: ms => new Promise(res => { const t = setTimeout(() => live() && res(), ms); cleanups.push(() => clearTimeout(t)); }),
-    frame: fn => {
-      let id = 0;
-      const loop = (now: number) => { if (!live()) return; if (fn(now) === false) return; id = requestAnimationFrame(loop); };
-      id = requestAnimationFrame(loop);
-      cleanups.push(() => cancelAnimationFrame(id));
-    },
-    onLeave: fn => cleanups.push(fn),
-    alive: live,
-    sound,
-    reduced,
-  };
-  SCREENS[at].run(ctx);
+function phoneCard() {
+  document.getElementById('app')!.innerHTML = `
+    <div class="phone">
+      <svg width="120" height="96" viewBox="0 0 120 96" aria-hidden="true">
+        <rect x="8" y="8" width="96" height="76" rx="10" fill="none" stroke="var(--text)" stroke-width="3"/>
+        <line x1="56" x2="56" y1="22" y2="70" stroke="var(--text)" stroke-width="3" stroke-linecap="round"/>
+        ${[[30, 34], [38, 52], [70, 30], [82, 44], [74, 58], [88, 64], [66, 70], [92, 28]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="var(--secondary-text)"/>`).join('')}
+      </svg>
+      <h1>Open this on a desktop or an iPad.</h1>
+      <p>The walk needs a large screen: room for the pictures, the maths beside them, and a whiteboard to work on.</p>
+      <div class="mono phone-eq"><span class="fw">π<sub>0</sub></span> P<sup>t</sup> <b class="fvec">f</b></div>
+    </div>`;
 }
 
-function tapped() {
-  if (!tapFn) return;
-  mid.querySelector('.tap-hint')?.classList.add('gone');
-  tapFn();
-}
-host.addEventListener('click', e => {
-  if ((e.target as HTMLElement).closest('button, a, input')) return;
-  tapped();
-});
-
-next.addEventListener('click', () => go(at === SCREENS.length - 1 ? 0 : at + 1));
-back.addEventListener('click', () => go(at - 1));
-dots.addEventListener('click', e => {
-  const b = (e.target as HTMLElement).closest<HTMLElement>('[data-j]');
-  if (b) go(Number(b.dataset.j));
-});
-addEventListener('keydown', e => {
-  // Inside the whiteboard the board has its own keys (P is its pen); Escape still closes it,
-  // unless the board used it to close one of its own panels.
-  if (e.target instanceof HTMLElement && e.target.closest('.wb')) {
-    if (e.key === 'Escape' && !e.defaultPrevented) setWhiteboard(false);
+function boot() {
+  if (phone.matches) {
+    // A walk already running that becomes too small reloads into the card, and back.
+    if (started) location.reload(); else phoneCard();
     return;
   }
-  if (e.key === 'ArrowRight') next.click();
-  else if (e.key === 'ArrowLeft' && at > 0) back.click();
-  else if (e.key === 'p' || e.key === 'P') setWhiteboard(!wbOpen);
-  else if (e.key === 'Escape' && wbOpen) setWhiteboard(false);
-  else if ((e.key === ' ' || e.key === 'Enter') && tapFn && !(e.target instanceof HTMLButtonElement)) { e.preventDefault(); tapped(); }
-});
-
-let start = 0;
-try { start = Number(localStorage.getItem(POS)) || 0; } catch { /* private mode */ }
-go(start);
+  if (started) return;
+  started = true;
+  void import('./walk');
+}
+phone.addEventListener('change', () => (started || document.querySelector('.phone')) ? location.reload() : boot());
+boot();

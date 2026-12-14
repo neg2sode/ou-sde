@@ -1,7 +1,7 @@
 // From one run to a distribution: K_t as a random variable, its distribution at a fixed step,
 // the distribution written as a row (π_t = Law(K_t)), how that row changes in one step, and the table P.
 // Every new symbol arrives in a definition card the first time it is used.
-import type { RScreen, RCtx } from './main';
+import type { RScreen, RCtx } from './walk';
 import { N } from './scene';
 import { tpl, say, dists, runPath, stepDist, start, P, fmtP, fracP, sub, svgSub, kChart } from './ui';
 

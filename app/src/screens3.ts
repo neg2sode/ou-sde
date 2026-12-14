@@ -1,6 +1,6 @@
 // From one step to many (π_t = π₀Pᵗ), then moments, then 𝔼[F(K_t)], then f as a column vector.
 // The function is a capital F (you apply it); its column vector is a bold lower-case f (you multiply it).
-import type { RScreen, RCtx } from './main';
+import type { RScreen, RCtx } from './walk';
 import { N } from './scene';
 import { tpl, say, dists, sub } from './ui';
 

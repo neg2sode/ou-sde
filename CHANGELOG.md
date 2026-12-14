@@ -4,6 +4,9 @@ Times are UTC+8; most recent first. New entries go at the top.
 
 ## 2026-12-15
 
+### 04:27 · Phone card
+- On a phone-sized screen the walk shows one card asking for a desktop or an iPad. The walk itself loads only on larger screens, and resizing across the threshold switches between the two.
+
 ### 04:20 · Chapter one complete; repository and deployment
 - The rewrite becomes the main app (`app/index.html`). The original walk is moved to `app/legacy/` as reference only: not built, deployed or tested.
 - Old-only styles removed (ink overlay, bracket bar, crowd bars, price tags, zoom tiles, placeholder and phone cards).

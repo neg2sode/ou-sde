@@ -1,6 +1,6 @@
 // The mean and the variance, worked out by moving the brackets: (π_t P) f = π_t (P f).
 // Then why the distribution settles on Binomial(N, ½).
-import type { RScreen, RCtx } from './main';
+import type { RScreen, RCtx } from './walk';
 import { N } from './scene';
 import { tpl, dists, sub, svgSub } from './ui';
 

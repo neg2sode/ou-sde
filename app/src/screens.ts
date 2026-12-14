@@ -1,6 +1,6 @@
 // The opening, rewritten: the problem, one step at a time, why a step is a gamble, then let it run.
 // Text says what the picture means, never what it already shows.
-import type { RScreen, RCtx } from './main';
+import type { RScreen, RCtx } from './walk';
 import { R5, R6, R7, R8, R9 } from './screens2';
 import { R10, R11, R12, R13 } from './screens3';
 import { R14, R15, R16 } from './screens4';

@@ -1,5 +1,5 @@
 // Shared pieces for the rewrite screens: the page template, a line of meaning, the exact maths.
-import type { RCtx } from './main';
+import type { RCtx } from './walk';
 import { N } from './scene';
 
 export const tpl = (h1: string, body: string) =>

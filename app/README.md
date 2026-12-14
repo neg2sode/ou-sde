@@ -16,7 +16,8 @@ Deployed by GitHub Actions to <https://neg2sode.github.io/ou-sde/> on every push
 ```
 index.html         the page: colour-scheme metas, pre-paint background, conditional Dark Reader lock
 src/
-  main.ts          the frame: 1280 × 800 scaled with CSS zoom, progress, sound, whiteboard drawer, Back/Next, tap anywhere
+  main.ts          boot: a phone-sized screen gets one card asking for a desktop or an iPad; otherwise it loads walk.ts
+  walk.ts          the frame: 1280 × 800 scaled with CSS zoom, progress, sound, whiteboard drawer, Back/Next, tap anywhere
   scene.ts         the balls and the line; the world that carries from screen to screen
   ui.ts            the exact maths (π_t, P, one step), the page template, small helpers
   screens.ts       1–4: the model, one step, the pick is chance, let it run
