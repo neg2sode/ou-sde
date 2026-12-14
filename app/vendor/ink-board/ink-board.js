@@ -17,13 +17,18 @@ import * as M from './core.js';
 import * as S from './store.js';
 
 // ---------- defaults ----------
-const COLORS = ['#1d1d1fff', '#2554c7ff', '#2f8f4eff', '#b8891aff', '#c93a2eff', '#c26a128c'];
-const WIDTHS = [{ name: 'Fine', w: 1.2 }, { name: 'Medium', w: 2.2 }, { name: 'Bold', w: 4.5 }, { name: 'Broad', w: 9 }];
+// [walk patch] the walk's palette: white ink (shown dark on light paper by displayColor) and the two
+// accents, green and amber; every width one level thicker; all three pens the same, medium width.
+const COLORS = ['#ffffffff', '#6fd3b6ff', '#edb447ff'];
+const WIDTHS = [{ name: 'Fine', w: 2.2 }, { name: 'Medium', w: 4.5 }, { name: 'Bold', w: 9 }, { name: 'Broad', w: 16 }];
 const PENS = [
-  { color: '#1d1d1fff', width: 2.2, pressure: true },     // ink, medium
-  { color: '#c26a128c', width: 9, pressure: false },      // orange at 55%, broad (a highlighter)
-  { color: '#2554c7ff', width: 1.2, pressure: true },     // blue, fine
+  { color: '#ffffffff', width: 4.5, pressure: true },     // white
+  { color: '#6fd3b6ff', width: 4.5, pressure: true },     // green
+  { color: '#edb447ff', width: 4.5, pressure: true },     // amber
 ];
+// [walk patch] on light paper each ink shows as its light-mode twin from the walk's palette,
+// so the accents stay green and amber instead of being darkened to near-black.
+const LIGHT_TWIN = { '#ffffffff': '#161616ff', '#6fd3b6ff': '#0b7a6eff', '#edb447ff': '#9a6200ff' };
 const ERASE_SIZES = [{ name: 'Small', r: 6 }, { name: 'Medium', r: 14 }, { name: 'Large', r: 28 }];   // CSS px radius
 const STROKE_ERASE_R = 10;
 
@@ -170,7 +175,7 @@ export function createBoard(host, options) {
   function normPen(p) {
     p = p || {};
     const w = Number(p.width);
-    return { c: M.toHex8(p.color || '#1d1d1fff'), w: w > 0 && w < 200 ? w : 2.2, pr: p.pressure !== false };
+    return { c: M.toHex8(p.color || '#ffffffff'), w: w > 0 && w < 200 ? w : 4.5, pr: p.pressure !== false };
   }
   const penOut = p => ({ color: p.c, width: p.w, pressure: p.pr });
 
@@ -260,7 +265,8 @@ export function createBoard(host, options) {
     shown.clear();
     invalidate();
   }
-  const show = c => { let d = shown.get(c); if (!d) { d = M.displayColor(c, paper); shown.set(c, d); } return d; };
+  const lightPaper = () => { const v = parseInt(paper.slice(1, 7), 16); return ((v >> 16) + ((v >> 8) & 255) + (v & 255)) / 3 > 128; };
+  const show = c => { let d = shown.get(c); if (!d) { d = M.displayColor(lightPaper() && LIGHT_TWIN[c] ? LIGHT_TWIN[c] : c, paper); shown.set(c, d); } return d; };
   const alphaOf = hex8 => parseInt(hex8.slice(7, 9), 16) / 255;
   const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   if (mq) listen(mq, 'change', () => { readTheme(); paintBar(); });
@@ -1147,7 +1153,7 @@ export function createBoard(host, options) {
   if (opts.toolbar) buildBar();
 
   // ---------- tools ----------
-  function saveTools() { if (keep && !opts.pens) S.kvSet('pens', { pens: pens.map(penOut), active }); }
+  function saveTools() { if (keep && !opts.pens) S.kvSet('pens:walk', { pens: pens.map(penOut), active }); }
   function setTool(t) {
     if (t !== 'pen' && t !== 'eraser') return;
     tool = t; paintBar(); emit('tool', { tool, pen: active });
@@ -1183,7 +1189,7 @@ export function createBoard(host, options) {
     resize();
     if (keep) {
       const [data, saved, pensSaved, er, inp] = await Promise.all([
-        S.loadBoard(ID), S.kvGet('undo:' + ID), opts.pens ? null : S.kvGet('pens'), S.kvGet('eraser'),
+        S.loadBoard(ID), S.kvGet('undo:' + ID), opts.pens ? null : S.kvGet('pens:walk'), S.kvGet('eraser'),
         S.kvGet('pencilSeen'),
       ]);
       if (destroyed) return;

@@ -1,6 +1,30 @@
---- ../../ink-board/ink-board.js	2026-12-14 20:49:14
-+++ ink-board/ink-board.js	2026-12-14 21:06:08
-@@ -103,6 +103,9 @@
+--- ../../ink-board/ink-board.js
++++ ink-board/ink-board.js
+@@ -17,13 +17,18 @@
+ import * as S from './store.js';
+ 
+ // ---------- defaults ----------
+-const COLORS = ['#1d1d1fff', '#2554c7ff', '#2f8f4eff', '#b8891aff', '#c93a2eff', '#c26a128c'];
+-const WIDTHS = [{ name: 'Fine', w: 1.2 }, { name: 'Medium', w: 2.2 }, { name: 'Bold', w: 4.5 }, { name: 'Broad', w: 9 }];
++// [walk patch] the walk's palette: white ink (shown dark on light paper by displayColor) and the two
++// accents, green and amber; every width one level thicker; all three pens the same, medium width.
++const COLORS = ['#ffffffff', '#6fd3b6ff', '#edb447ff'];
++const WIDTHS = [{ name: 'Fine', w: 2.2 }, { name: 'Medium', w: 4.5 }, { name: 'Bold', w: 9 }, { name: 'Broad', w: 16 }];
+ const PENS = [
+-  { color: '#1d1d1fff', width: 2.2, pressure: true },     // ink, medium
+-  { color: '#c26a128c', width: 9, pressure: false },      // orange at 55%, broad (a highlighter)
+-  { color: '#2554c7ff', width: 1.2, pressure: true },     // blue, fine
++  { color: '#ffffffff', width: 4.5, pressure: true },     // white
++  { color: '#6fd3b6ff', width: 4.5, pressure: true },     // green
++  { color: '#edb447ff', width: 4.5, pressure: true },     // amber
+ ];
++// [walk patch] on light paper each ink shows as its light-mode twin from the walk's palette,
++// so the accents stay green and amber instead of being darkened to near-black.
++const LIGHT_TWIN = { '#ffffffff': '#161616ff', '#6fd3b6ff': '#0b7a6eff', '#edb447ff': '#9a6200ff' };
+ const ERASE_SIZES = [{ name: 'Small', r: 6 }, { name: 'Medium', r: 14 }, { name: 'Large', r: 28 }];   // CSS px radius
+ const STROKE_ERASE_R = 10;
+ 
+@@ -103,6 +108,9 @@
    const opts = Object.assign({
      id: '', toolbar: true, input: 'auto', storage: true, pageWidth: 1000,
      theme: 'auto', paper: '', pens: null,
@@ -10,7 +34,16 @@
    }, options || {});
    if (!ID_RE.test(String(opts.id))) throw new TypeError('createBoard: id must be 1-200 characters of letters, digits and . : @ / _ -');
    const ID = String(opts.id);
-@@ -209,13 +212,14 @@
+@@ -167,7 +175,7 @@
+   function normPen(p) {
+     p = p || {};
+     const w = Number(p.width);
+-    return { c: M.toHex8(p.color || '#1d1d1fff'), w: w > 0 && w < 200 ? w : 2.2, pr: p.pressure !== false };
++    return { c: M.toHex8(p.color || '#ffffffff'), w: w > 0 && w < 200 ? w : 4.5, pr: p.pressure !== false };
+   }
+   const penOut = p => ({ color: p.c, width: p.w, pressure: p.pr });
+ 
+@@ -209,13 +217,14 @@
    // Zoom so board point (ax, ay) sits under local point (cx, cy); a pan is
    // the same with an unchanged zoom.
    function zoomTo(z, ax, ay, cx, cy) {
@@ -26,7 +59,17 @@
  
    function resize() {
      const r = surface.getBoundingClientRect();
-@@ -388,7 +392,7 @@
+@@ -256,7 +265,8 @@
+     shown.clear();
+     invalidate();
+   }
+-  const show = c => { let d = shown.get(c); if (!d) { d = M.displayColor(c, paper); shown.set(c, d); } return d; };
++  const lightPaper = () => { const v = parseInt(paper.slice(1, 7), 16); return ((v >> 16) + ((v >> 8) & 255) + (v & 255)) / 3 > 128; };
++  const show = c => { let d = shown.get(c); if (!d) { d = M.displayColor(lightPaper() && LIGHT_TWIN[c] ? LIGHT_TWIN[c] : c, paper); shown.set(c, d); } return d; };
+   const alphaOf = hex8 => parseInt(hex8.slice(7, 9), 16) / 255;
+   const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+   if (mq) listen(mq, 'change', () => { readTheme(); paintBar(); });
+@@ -388,7 +398,7 @@
      if (dy < 0) rects.push([0, Hd + dy, Wd, -dy]); else if (dy > 0) rects.push([0, 0, Wd, dy]);
      if (dx < 0) rects.push([Wd + dx, 0, -dx, Hd]); else if (dx > 0) rects.push([0, 0, dx, Hd]);
      ctx.fillStyle = paper;
@@ -35,7 +78,7 @@
      for (const g of pending) {
        for (const r of g.rects) { r[0] += dx; r[1] += dy; }
        g.rects = g.rects.filter(r => r[0] < Wd && r[1] < Hd && r[0] + r[2] > 0 && r[1] + r[3] > 0);
-@@ -430,7 +434,7 @@
+@@ -430,7 +440,7 @@
      cox = offX(); coy = offY(); since = 0;
      ctx.setTransform(1, 0, 0, 1, 0, 0);
      ctx.fillStyle = paper;
@@ -44,7 +87,7 @@
      pageTransform(ctx);
      const x0 = vx / s, x1 = (vx + W) / s, y0 = vy / s, y1 = (vy + H) / s;
      for (const st of list) {
-@@ -937,7 +941,7 @@
+@@ -937,7 +947,7 @@
  
    // Momentum after a flick, decelerating like iOS scrolling.
    function startFling() {
@@ -53,7 +96,7 @@
      const a = samples[0], b = samples[samples.length - 1], dt = b.t - a.t;
      if (dt <= 0 || performance.now() - b.t > 60) return;
      let fx = (b.x - a.x) / dt, fy = (b.y - a.y) / dt;
-@@ -959,6 +963,7 @@
+@@ -959,6 +969,7 @@
    // Wheel and trackpad: scroll the board; at its top or bottom the page
    // scrolls instead. Ctrl/⌘ + wheel (and Chrome's trackpad pinch) zooms.
    function wheel(e) {
@@ -61,3 +104,21 @@
      const r = rect(), cx = e.clientX - r.left, cy = e.clientY - r.top;
      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? H : 1;
      if (e.ctrlKey || e.metaKey) {
+@@ -1142,7 +1153,7 @@
+   if (opts.toolbar) buildBar();
+ 
+   // ---------- tools ----------
+-  function saveTools() { if (keep && !opts.pens) S.kvSet('pens', { pens: pens.map(penOut), active }); }
++  function saveTools() { if (keep && !opts.pens) S.kvSet('pens:walk', { pens: pens.map(penOut), active }); }
+   function setTool(t) {
+     if (t !== 'pen' && t !== 'eraser') return;
+     tool = t; paintBar(); emit('tool', { tool, pen: active });
+@@ -1178,7 +1189,7 @@
+     resize();
+     if (keep) {
+       const [data, saved, pensSaved, er, inp] = await Promise.all([
+-        S.loadBoard(ID), S.kvGet('undo:' + ID), opts.pens ? null : S.kvGet('pens'), S.kvGet('eraser'),
++        S.loadBoard(ID), S.kvGet('undo:' + ID), opts.pens ? null : S.kvGet('pens:walk'), S.kvGet('eraser'),
+         S.kvGet('pencilSeen'),
+       ]);
+       if (destroyed) return;
