@@ -177,7 +177,7 @@ const R3: RScreen = {
             <div class="tally mono">0</div>
           </div>
           <p class="meaning-l fade hide"></p>
-          <div class="formula fade hide">
+          <div class="formula fade hide" data-mark="odds">
             <div class="eq">k → k + 1 <span class="muted">with odds</span> (N − k)/N <span class="muted">= ${N - k}/${N}</span></div>
             <div class="eq">k → k − 1 <span class="muted">with odds</span> k/N <span class="muted">= ${k}/${N}</span></div>
           </div>

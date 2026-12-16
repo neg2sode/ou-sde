@@ -2,6 +2,18 @@
 
 Times are UTC+8; most recent first. New entries go at the top.
 
+## 2026-12-16
+
+### 11:57 · Formula shelf, one board per chapter, smoother screen changes
+- **One whiteboard per chapter**, scrolled, instead of one per screen: workings stay as the reader moves on. Ink from the old per-screen boards is copied once into the chapter board, in screen order; the old boards are kept.
+- **Formula shelf**, beside the board and opened by the same button, headed "Formulae". It keeps the definitions that come back later: the odds, Kₜ, πₜ(k) = P(Kₜ = k), the row πₜ = (πₜ(0), …, πₜ(50)), Pₖⱼ = P(k → j), πₜ₊₁ = πₜP with πₜ = π₀Pᵗ, and the column f. Symbols are plain on the shelf; tapping one opens it with a short explanation and a button to its screen.
+- **Highlights**: on a few important screens (3, 7, 9, 13) the key equation gets a hand-drawn loop over a soft band the first time the screen is finished, and keeps it. Keeping and highlighting are separate; at most one loop per screen. When a formula is kept the whiteboard button pulses three times; no badge or count.
+- **Screens 7 and 8** are built on πₜ(k) = P(Kₜ = k): both charts have a vertical axis P(Kₜ = k); screen 7 ("A name for the chances") lines the symbolic row up over the numbers, says plainly that πₜ is a row vector, and keeps πₜ = Law(Kₜ) as a small side card.
+- **Screen changes rewritten**: the old screen fades out and is removed before the new one is built and slides in, so heavy screens no longer stutter the animation; fast clicks land cleanly.
+- A short window (DevTools docked) no longer shows the phone card on a desktop; only narrow screens, or short touch screens, do.
+- `resetWalk()` in the browser console forgets progress (finished screens, kept formulae); `resetWalk({ ink: true })` also wipes the boards.
+- Tests for the shelf rules (one loop per screen, every loop has its card).
+
 ## 2026-12-15
 
 ### 04:52 · Whiteboard pens

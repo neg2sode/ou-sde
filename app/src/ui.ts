@@ -53,6 +53,9 @@ export const fmtP = (x: number) => (x === 0 ? '.0' : x === 1 ? '1.0' : x < 0.000
 /** k → j as a fraction of N, for the table. */
 export const fracP = (k: number, j: number) => (j === k + 1 ? (k === 0 ? '1' : `${N - k}/${N}`) : j === k - 1 ? `${k}/${N}` : '0');
 
+/** Mark the card a screen highlights (see MARKS in shelf.ts): once the screen is finished it gets a hand-drawn loop. */
+export const mark = (id: string, html: string) => html.replace(/^(\s*)<div /, `$1<div data-mark="${id}" `);
+
 export const sub = (s: string | number) => `<sub>${s}</sub>`;
 /** A symbol with a subscript, inside SVG text. */
 export const svgSub = (base: string, s: string) => `${base}<tspan baseline-shift="sub" font-size="0.72em">${s}</tspan>`;

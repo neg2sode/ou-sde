@@ -23,6 +23,7 @@ export interface Board {
   flush(): Promise<void>;
   destroy(): Promise<void>;
   readonly isEmpty: boolean;
+  importJSON(data: unknown): Promise<number>;
 }
 export function createBoard(el: HTMLElement, options: BoardOptions): Board;
 export function deleteBoard(id: string): Promise<void>;

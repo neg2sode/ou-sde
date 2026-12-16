@@ -3,7 +3,26 @@
 import './styles.css';
 import './rewrite.css';
 
-const phone = matchMedia('(max-width: 699px), (max-height: 459px)');
+// Narrow means a phone. Short means a phone only on a touch screen: on a Mac, a docked
+// DevTools panel makes the window short, and that must not swap the walk for the card.
+const phone = matchMedia('(max-width: 699px), (max-height: 459px) and (pointer: coarse)');
+
+// For testing, in the browser console on any page: resetWalk() forgets which screens are finished
+// in every chapter (so Next waits and formulae are kept again); resetWalk({ ink: true }) also wipes
+// the whiteboards. Defined here, not in the walk, so it exists even when the phone card shows.
+(window as unknown as { resetWalk: (o?: { ink?: boolean }) => Promise<void> }).resetWalk = async (o = {}) => {
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (/^ch\d+-done$/.test(key) || key === 'shelf-unseen' || (o.ink && /^ch\d+-merged$/.test(key))) localStorage.removeItem(key);
+    }
+  } catch { /* private mode */ }
+  if (o.ink) {
+    const { listBoards, deleteBoard } = await import('../vendor/ink-board/ink-board.js');
+    for (const id of await listBoards()) if (/^ch\d+(-s\d+)?$/.test(id)) await deleteBoard(id);
+  }
+  console.info(`Progress reset${o.ink ? ', whiteboards wiped' : ''}. Reloading at the first screen.`);
+  location.href = location.pathname;
+};
 let started = false;
 
 function phoneCard() {

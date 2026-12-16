@@ -2,7 +2,7 @@
 // The function is a capital F (you apply it); its column vector is a bold lower-case f (you multiply it).
 import type { RScreen, RCtx } from './walk';
 import { N } from './scene';
-import { tpl, say, dists, sub } from './ui';
+import { tpl, say, dists, sub, mark } from './ui';
 
 const Kt = `K${sub('t')}`;
 const pit = (s: string | number = 't') => `π${sub(s)}`;
@@ -219,7 +219,7 @@ export const R13: RScreen = {
         <div class="cards">
           ${card('fn', F, `a <b>function</b>: give it a count k, it gives back a number ${F}(k)`, 'you apply it')}
           ${card('fv', FV, `a <b>column vector</b>: the same 51 numbers, written as one object`, 'you multiply it')}
-          ${card('final', `${E}[${F}(${Kt})] = ${pit()} ${FV} = ${pit(0)} P${sup('t')} ${FV}`, 'the start, t steps, and the question, multiplied in order')}
+          ${mark('avg', card('final', `${E}[${F}(${Kt})] = ${pit()} ${FV} = ${pit(0)} P${sup('t')} ${FV}`, 'the start, t steps, and the question, multiplied in order'))}
         </div>
       </div>`);
     const sayEl = ctx.el.querySelector<HTMLElement>('.say')!;

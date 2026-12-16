@@ -12,7 +12,7 @@
 @media (prefers-reduced-motion: reduce) { .tap-hint .pulse::after { animation: none; } }
 
 .wb {
-  position: fixed; top: 0; right: 0; bottom: 0; z-index: 20; width: clamp(420px, 42vw, 760px);
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 20; width: clamp(480px, 46vw, 840px);
   display: flex; flex-direction: column; background: var(--raised);
   border-left: 1px solid var(--hairline); box-shadow: -24px 0 56px rgba(20, 23, 31, 0.16);
   transform: translateX(104%); transition: transform 0.38s var(--ease-camera); visibility: hidden;
@@ -23,7 +23,50 @@
 .wb-head { flex: none; height: 64px; padding: 0 16px 0 24px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--hairline); }
 .wb-head .wb-where { flex: 1 1 auto; }
 .wb-close svg path { stroke: var(--text); }
-.wb-board { flex: 1 1 auto; min-height: 0; position: relative; }
+.wb-body { flex: 1 1 auto; min-height: 0; display: flex; position: relative; }
+.wb-board { flex: 1 1 auto; min-height: 0; min-width: 0; position: relative; }
+
+/* The shelf: kept formulae, a narrow column on the board's inner edge. */
+.shelf { flex: none; width: 226px; overflow-y: auto; border-right: 1px solid var(--hairline); padding: 14px 12px 24px; display: flex; flex-direction: column; gap: 10px; }
+.shelf-head { color: var(--secondary-text); }
+.shelf-list { display: flex; flex-direction: column; gap: 10px; }
+.shelf-ch { margin-top: 6px; }
+.shelf-empty { margin: 0; line-height: 1.45; }
+.keep { all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; padding: 9px 11px; cursor: pointer;
+  background: var(--card); border-left: 3px solid var(--text); border-radius: 0 8px 8px 0; color: var(--text); font-family: var(--font-body); }
+.keep:hover { box-shadow: 0 0 0 1px var(--hairline); }
+.keep:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.keep .eq { font-size: 13px; line-height: 1.55; white-space: nowrap; }
+.keep .small { font-size: 12px; line-height: 1.35; }
+.keep.fresh { animation: keep-in 1.8s var(--ease-camera); }
+@keyframes keep-in { 0% { box-shadow: 0 0 0 2px var(--text), 0 0 22px 2px var(--hairline); transform: translateX(-6px); } 30% { transform: none; } 100% { box-shadow: 0 0 0 0 transparent; } }
+.keep-big { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; padding: 32px; cursor: pointer;
+  background: color-mix(in srgb, var(--raised) 82%, transparent); }
+.keep-big[hidden] { display: none; }
+.keep-big .defn { background: var(--card); box-shadow: var(--card-shadow); max-width: 100%; }
+.keep-big .defn .eq.big { font-size: 26px; line-height: 1.5; }
+.keep-big .defn { gap: 8px; cursor: default; }
+.keep-big .more { font-size: 15px; line-height: 1.5; color: var(--secondary-text); }
+.keep-big .keep-go { align-self: flex-start; margin-top: 6px; }
+/* On the shelf, formulae are plain: no colour on symbols. */
+.keep .ffun, .keep .fvec, .keep-big .ffun, .keep-big .fvec { color: inherit; }
+.chart .barlbl { font-size: 13px; fill: var(--secondary-text); }
+
+/* Collecting: a highlighter sweeps under the formula and stays; a copy flies to the button, which pulses once.
+   No new hue: a soft band of the text colour. */
+:root { --hl: rgba(22, 22, 22, 0.10); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --hl: rgba(232, 232, 232, 0.13); } }
+:root[data-theme="dark"] { --hl: rgba(232, 232, 232, 0.13); }
+[data-mark] .eq, .formula[data-mark] > .eq { width: fit-content; background-image: linear-gradient(var(--hl), var(--hl)); background-repeat: no-repeat;
+  background-position: 0 76%; background-size: 0% 0.72em; transition: background-size 0.9s var(--ease-camera); }
+[data-mark].kept .eq, .formula[data-mark].kept > .eq { background-size: 100% 0.72em; }
+@media (prefers-reduced-motion: reduce) { [data-mark] .eq { transition: none; } }
+.ghost { position: absolute; z-index: 40; pointer-events: none; box-sizing: border-box; transform-origin: 0 0; overflow: hidden;
+  background: var(--card); border-radius: 0 8px 8px 0; box-shadow: var(--card-shadow); }
+.round.pen { position: relative; }
+.pen.got { animation: pen-got 1s ease-out 3; }
+@keyframes pen-got { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--text) 50%, transparent); transform: none; } 25% { transform: scale(1.1); } 100% { box-shadow: 0 0 0 14px transparent; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .keep.fresh, .pen.got { animation: none; } }
 .wb-board > * { position: absolute; inset: 0; }
 .round.pen svg path { stroke: var(--text); }
 .round.pen[aria-pressed="true"] { background: var(--text); border-color: var(--text); }
@@ -161,8 +204,6 @@
 .under .say { flex: 1 1 auto; margin: 0; }
 .under .defn { flex: none; }
 .cards { display: flex; gap: 24px; justify-content: center; }
-.rowvec .name.first { font-size: 30px; font-weight: 600; }
-.rowvec .name { transition: font-size 0.4s; }
 .step-rule .eq.big { font-size: 22px; }
 .ptab .alab, .ptab .blab { font-size: 15px; fill: var(--text); }
 .ptable th { white-space: nowrap; }
@@ -297,3 +338,26 @@ body.contents-page { overflow: auto; -webkit-user-select: text; user-select: tex
 /* Next appears only once a screen's point has landed */
 .btn-next { transition: opacity 0.35s ease, transform 0.35s ease, background 0.4s, color 0.4s; }
 .btn-next.waiting { opacity: 0; transform: translateY(6px); pointer-events: none; }
+
+
+/* Screen 7: the symbolic row over the numeric row, entry under entry. */
+.rowpair { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
+.rowpair .rowvec { align-items: center; margin: 0; }
+.rowpair .rowvec .name { width: 76px; text-align: right; flex: none; font-size: 18px; padding: 0; }
+.rowpair .rowvec .ent { min-width: 62px; }
+.rowpair .rowvec .paren { font-size: 26px; }
+.rowpair .rowvec.sym .ent b { color: var(--text); font-size: 14px; }
+.defn.minor { align-self: flex-end; padding: 10px 16px; border-left-width: 2px; }
+.defn.minor .eq { font-size: 18px; }
+
+/* The kept formula: a hand-drawn loop around it, on top of the highlighter band. */
+.has-loop { position: relative; }
+.formula[data-mark] { width: fit-content; }
+/* room under a keepable formula, so its loop clears the line beneath (set always, so keeping never shifts the layout) */
+.defn[data-mark] > .eq, [data-mark] .defn > .eq { margin-bottom: 6px; }
+.loop { position: absolute; left: -20px; top: -13px; width: calc(100% + 40px); height: calc(100% + 24px); overflow: visible; pointer-events: none; }
+.loop path { fill: none; stroke: var(--text); stroke-width: 2.6px; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: 0; }
+.loop.draw path { animation: loop-draw 0.9s cubic-bezier(0.45, 0, 0.25, 1) both; }
+@keyframes loop-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .loop.draw path { animation: none; } }
