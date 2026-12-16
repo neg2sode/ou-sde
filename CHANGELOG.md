@@ -4,6 +4,9 @@ Times are UTC+8; most recent first. New entries go at the top.
 
 ## 2026-12-16
 
+### 12:06 · Keep the central formula
+- 𝔼[F(Kₜ)] = πₜf = π₀Pᵗf (screen 13), the chapter's central result, is now kept on the formula shelf as well as looped; its copy flies to the shelf when the screen is finished.
+
 ### 11:57 · Formula shelf, one board per chapter, smoother screen changes
 - **One whiteboard per chapter**, scrolled, instead of one per screen: workings stay as the reader moves on. Ink from the old per-screen boards is copied once into the chapter board, in screen order; the old boards are kept.
 - **Formula shelf**, beside the board and opened by the same button, headed "Formulae". It keeps the definitions that come back later: the odds, Kₜ, πₜ(k) = P(Kₜ = k), the row πₜ = (πₜ(0), …, πₜ(50)), Pₖⱼ = P(k → j), πₜ₊₁ = πₜP with πₜ = π₀Pᵗ, and the column f. Symbols are plain on the shelf; tapping one opens it with a short explanation and a button to its screen.

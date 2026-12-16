@@ -1,7 +1,7 @@
 // The formula shelf: the definitions and formulae that come back again and again, collected
 // beside the whiteboard. We choose them; readers write their own notes on the board.
 // What is kept and what is highlighted are separate. Keep the definitions that come back later
-// (not every formula: the expectation formulae are not worth keeping). Highlight rarely (MARKS).
+// (not every formula: of the expectation formulae, only the central 𝔼[F(K_t)] = π_0 P^t f). Highlight rarely (MARKS).
 import { sub } from './ui';
 
 export interface Keep {
@@ -47,6 +47,9 @@ export const KEEPS: Keep[] = [
   { id: 'fvec', ch: 1, screen: 13,
     eq: `${FV} = (${F}(0), …, ${F}(50))ᵀ`, means: `${F}'s values as a column vector, f${sub('k')} = ${F}(k)`,
     more: `${F} is a function: you apply it to a count. ${FV} is a column vector: you multiply by it. For example, ${F}(k) = k${sup(2)} gives ${FV} = (0, 1, 4, 9, …, 2500)ᵀ. Its partner is the row vector ${pit()}.` },
+  { id: 'avg', ch: 1, screen: 13, from: 'avg',
+    eq: `𝔼[${F}(${Kt})] = ${pit()} ${FV}<br>${'&nbsp;'.repeat(8)} = ${pit(0)} P${sup('t')} ${FV}`, means: 'the start, t steps, and the question, multiplied in order',
+    more: `Row times column: Σ${sub('k')} ${pit()}(k) f${sub('k')}, each chance times the value of ${F} there, added up. The chapter's central result.` },
 ];
 
 /**
@@ -58,7 +61,7 @@ export const MARKS: Mark[] = [
   { id: 'odds', ch: 1, screen: 3 },   // k → k ± 1 and its odds
   { id: 'law', ch: 1, screen: 7 },    // π_t(k) = P(K_t = k)
   { id: 'step', ch: 1, screen: 9 },   // π_{t+1} = π_t P
-  { id: 'avg', ch: 1, screen: 13 },   // 𝔼[F(K_t)] = π_t f = π_0 P^t f, the chapter's result (looped, not kept)
+  { id: 'avg', ch: 1, screen: 13 },   // 𝔼[F(K_t)] = π_t f = π_0 P^t f, the chapter's central result
 ];
 export const markAt = (ch: number, at: number) => MARKS.find(m => m.ch === ch && m.screen === at + 1);
 
