@@ -4,6 +4,10 @@ Times are UTC+8; most recent first. New entries go at the top.
 
 ## 2026-12-26
 
+### 15:36 · Chapter 0: the noise shows at once
+- Screen 1 shows each run's recorded starting noise (60 KB) while the full recording (2.5 MB) loads, instead of an empty box. The first picture starts loading before the scripts do, except on phones.
+- If a recording fails to load, a tap tries the same one again.
+
 ### 15:24 · Chapter 0: where the walk is going
 - A new four-screen introduction at `/ou-sde/0/`, meant to be skimmed.
 - **How AI generates an image**: four recorded runs of a real model (OpenAI's guided-diffusion, 256 × 256 pixels, 50 steps), from noise to a landscape. The reader drags through the steps; a line follows the brightness of one pixel. A tap starts from different noise.

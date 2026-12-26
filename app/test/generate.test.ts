@@ -9,6 +9,7 @@ describe('the recorded image runs', () => {
     expect(RUNS.map(r => r.name)).toEqual(['lakeside', 'cliff', 'stream', 'volcano']);
     for (const r of RUNS) {
       expect(existsSync(resolve(__dirname, `../src/assets/noise/${r.name}.avif`))).toBe(true);
+      expect(existsSync(resolve(__dirname, `../src/assets/noise/${r.name}-start.avif`))).toBe(true);
       expect(r.path).toHaveLength(GEN_STEPS + 1);
       expect(r.pixel.every(v => v >= 0 && v < 256)).toBe(true);
       expect(Math.abs(r.path[GEN_STEPS])).toBeLessThanOrEqual(1.01); // the finished pixel is a real colour

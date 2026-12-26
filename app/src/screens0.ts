@@ -33,21 +33,30 @@ const SHEETS = [
   new URL('./assets/noise/stream.avif', import.meta.url).href,
   new URL('./assets/noise/volcano.avif', import.meta.url).href,
 ];
+// Each run's starting noise on its own: small, so it shows at once while the sheet (2.5 MB) loads.
+const STARTS = [
+  new URL('./assets/noise/lakeside-start.avif', import.meta.url).href,
+  new URL('./assets/noise/cliff-start.avif', import.meta.url).href,
+  new URL('./assets/noise/stream-start.avif', import.meta.url).href,
+  new URL('./assets/noise/volcano-start.avif', import.meta.url).href,
+];
 const PX = 256, PER_ROW = 8;
 // Little can be seen in the first twenty steps, so they get less of the slider than the rest.
 const WARP = 1.6;
 export const posOf = (step: number) => (step / GEN_STEPS) ** WARP;
 export const stepAt = (pos: number) => Math.round(GEN_STEPS * Math.min(1, Math.max(0, pos)) ** (1 / WARP));
 
-const sheets: (Promise<HTMLImageElement> | undefined)[] = [];
-function sheet(i: number) {
-  return sheets[i] ??= (async () => {
+/** Loads each picture once; a failed one is tried again the next time it is asked for. */
+function loader(urls: string[]) {
+  const got: (Promise<HTMLImageElement> | undefined)[] = [];
+  return (i: number) => got[i] ??= (async () => {
     const im = new Image();
-    im.src = SHEETS[i];
-    try { await im.decode(); } catch (e) { sheets[i] = undefined; throw e; }
+    im.src = urls[i];
+    try { await im.decode(); } catch (e) { got[i] = undefined; throw e; }
     return im;
   })();
 }
+const sheet = loader(SHEETS), start = loader(STARTS);
 
 const Z1: RScreen = {
   title: 'How AI generates an image',
@@ -90,6 +99,9 @@ const Z1: RScreen = {
       step = n;
       far = Math.max(far, n);
       g2.drawImage(img, (n % PER_ROW) * PX, Math.floor(n / PER_ROW) * PX, PX, PX, 0, 0, PX, PX);
+      mark(n);
+    }
+    function mark(n: number) {
       now.setAttribute('d', line(n));
       seen.setAttribute('d', line(far));
       cursor.setAttribute('x1', String(X(n))); cursor.setAttribute('x2', String(X(n)));
@@ -107,20 +119,34 @@ const Z1: RScreen = {
         return f < 1;
       });
     }
+    /** Turn to run i, at its starting noise. */
+    function reset(i: number) {
+      run = i; img = null; step = -1; far = 0;
+      ctx.el.querySelectorAll('.gen-img circle').forEach(c => { c.setAttribute('cx', String(RUNS[i].pixel[0] + 0.5)); c.setAttribute('cy', String(RUNS[i].pixel[1] + 0.5)); });
+      slider.value = '0';
+      slider.disabled = true;
+      mark(0);
+    }
     async function open(i: number) {
       const id = ++playing;
-      let next: HTMLImageElement;
+      let next: HTMLImageElement | undefined;
+      void start(i).then(im => {
+        if (next || !ctx.alive() || id !== playing) return;
+        reset(i);
+        g2.drawImage(im, 0, 0);
+      }).catch(() => {});
       try { next = await sheet(i); } catch {
         if (ctx.alive() && id === playing) { q('.gen-say').textContent = 'The recording did not load. Check the connection, then tap to try again.'; ctx.nextPrimary(true); }
         return;
       }
       if (!ctx.alive() || id !== playing) return;
       q('.gen-say').textContent = 'Drag to see the steps. The line follows one pixel.';
-      run = i; img = next; step = -1; far = 0;
-      ctx.el.querySelectorAll('.gen-img circle').forEach(c => { c.setAttribute('cx', String(RUNS[i].pixel[0] + 0.5)); c.setAttribute('cy', String(RUNS[i].pixel[1] + 0.5)); });
+      reset(i);
+      img = next;
       slider.disabled = false;
       at(0);
       if (ctx.reduced) ctx.nextPrimary(true); else play();
+      void start((i + 1) % STARTS.length).catch(() => {});
       void sheet((i + 1) % SHEETS.length).catch(() => {});   // so the next tap answers at once
     }
     // Dragging takes over from the playback. A drag that ends off the slider must not count as a tap.
@@ -138,7 +164,7 @@ const Z1: RScreen = {
       at(Math.min(GEN_STEPS, Math.max(0, to)));
     });
     void open(0);
-    ctx.tap(() => { if (!dragged) void open(img ? (run + 1) % SHEETS.length : 0); }, 'Tap anywhere to start from different noise');
+    ctx.tap(() => { if (!dragged) void open(img ? (run + 1) % SHEETS.length : run); }, 'Tap anywhere to start from different noise');
   },
 };
 

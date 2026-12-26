@@ -29,6 +29,9 @@
       if (mq && mq.addEventListener) mq.addEventListener('change', sync);
     })();
   </script>
+  <!-- Screen 1's first picture starts loading before the scripts do; not on phones, which get a card instead. -->
+  <link rel="preload" as="image" type="image/avif" href="/src/assets/noise/lakeside-start.avif" media="(min-width: 700px)" fetchpriority="high">
+  <link rel="preload" as="image" type="image/avif" href="/src/assets/noise/lakeside.avif" media="(min-width: 700px)">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
