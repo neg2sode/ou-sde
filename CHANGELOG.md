@@ -4,6 +4,9 @@ Times are UTC+8; most recent first. New entries go at the top.
 
 ## 2026-12-26
 
+### 15:38 · Smoother round buttons
+- The ring around the sound, pen and close buttons is drawn as a vector circle. As a thin border it was forced onto whole pixels at the frame's scale, and its top and bottom looked rough.
+
 ### 15:36 · Chapter 0: the noise shows at once
 - Screen 1 shows each run's recorded starting noise (60 KB) while the full recording (2.5 MB) loads, instead of an empty box. The first picture starts loading before the scripts do, except on phones.
 - If a recording fails to load, a tap tries the same one again.

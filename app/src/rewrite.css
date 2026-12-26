@@ -69,7 +69,7 @@
 @media (prefers-reduced-motion: reduce) { .keep.fresh, .pen.got { animation: none; } }
 .wb-board > * { position: absolute; inset: 0; }
 .round.pen svg path { stroke: var(--text); }
-.round.pen[aria-pressed="true"] { background: var(--text); border-color: var(--text); }
+.round.pen[aria-pressed="true"] { background: var(--text); }
 .round.pen[aria-pressed="true"] svg path { stroke: var(--background); }
 
 .meaning { margin: 0; font-size: 17px; line-height: 1.5; color: var(--secondary-text); text-align: center; }

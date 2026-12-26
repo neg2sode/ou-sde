@@ -118,14 +118,17 @@ button:focus-visible, [tabindex]:focus-visible{ outline: 2px solid var(--accent)
 .bar-tools{ display: flex; align-items: center; gap: 10px; flex: none; }
 .sound-note{ font-size: 14px; color: var(--secondary-text); transition: opacity 0.6s; }
 .round{
-  width: 44px; height: 44px; border-radius: 22px; border: 1px solid var(--hairline);
+  position: relative; width: 44px; height: 44px; padding: 0; border-radius: 22px; border: none;
   background: var(--background); display: flex; align-items: center; justify-content: center;
 }
+.round .ring{ position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.round .ring circle{ fill: none; stroke: var(--hairline); stroke-width: 1.5; }
 .round svg path{ stroke: var(--text); }
 .round.pen svg path{ stroke: var(--secondary-text); }
-.round.pen[aria-pressed="true"]{ background: var(--text); border-color: var(--text); }
+.round.pen[aria-pressed="true"]{ background: var(--text); }
+.round.pen[aria-pressed="true"] .ring circle{ stroke: var(--text); }
 .round.pen[aria-pressed="true"] svg path{ stroke: var(--background); }
-.round.mute[aria-pressed="false"]{ border-color: var(--text); }
+.round.mute[aria-pressed="false"] .ring circle{ stroke: var(--text); }
 
 /* ---------- footer ---------- */
 .footer{

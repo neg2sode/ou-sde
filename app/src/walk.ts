@@ -30,8 +30,11 @@ const CH = Number.isFinite(parseInt(document.body.dataset.chapter ?? '', 10)) ? 
 const SCREENS = CHAPTER_SCREENS[CH] ?? CHAPTER_SCREENS[1];
 const NEXT_CH = chapter(CH + 1);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const PEN_SVG = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16l1-4 8-8 3 3-8 8-4 1z" fill="none" stroke-width="1.6" stroke-linejoin="round"/></svg>';
-const muteSvg = (m: boolean) => `<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3z" fill="none" stroke-width="1.6" stroke-linejoin="round"/>${m
+// The round buttons' ring is a vector circle, not a CSS border: at the frame's fractional scale a border is
+// forced onto whole pixels, and its top and bottom come out stepped.
+const RING = '<svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21.25"/></svg>';
+const PEN_SVG = RING + '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16l1-4 8-8 3 3-8 8-4 1z" fill="none" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+const muteSvg = (m: boolean) => `${RING}<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3z" fill="none" stroke-width="1.6" stroke-linejoin="round"/>${m
   ? '<path d="M13 8l4 4M17 8l-4 4" fill="none" stroke-width="1.6" stroke-linecap="round"/>'
   : '<path d="M13 7c1.5 1.6 1.5 4.4 0 6M15.5 5c2.8 2.8 2.8 7.2 0 10" fill="none" stroke-width="1.6" stroke-linecap="round"/>'}</svg>`;
 
@@ -60,7 +63,7 @@ app.innerHTML = `
     <div class="wb-head">
       <span class="label">Whiteboard</span>
       <span class="small muted wb-where"></span>
-      <button class="round wb-close" aria-label="Close the whiteboard (P)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <button class="round wb-close" aria-label="Close the whiteboard (P)">${RING}<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     </div>
     <div class="wb-body">
       <div class="shelf" aria-label="Kept formulae"><div class="shelf-head label">Formulae</div><div class="shelf-list"></div></div>
