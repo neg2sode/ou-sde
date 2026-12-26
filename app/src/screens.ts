@@ -1,6 +1,7 @@
 // The opening, rewritten: the problem, one step at a time, why a step is a gamble, then let it run.
 // Text says what the picture means, never what it already shows.
 import type { RScreen, RCtx } from './walk';
+import { say } from './ui';
 import { R5, R6, R7, R8, R9 } from './screens2';
 import { R10, R11, R12, R13 } from './screens3';
 import { R14, R15, R16 } from './screens4';
@@ -33,14 +34,6 @@ function nameCounts(ctx: RCtx, el: HTMLElement, instant = false) {
 function setCounts(el: HTMLElement, k: number) {
   el.querySelector('[data-left]')!.textContent = String(k);
   el.querySelector('[data-right]')!.textContent = String(N - k);
-}
-
-/** Swap a line of meaning in place: fade out, change, fade in. */
-function say(ctx: RCtx, el: HTMLElement, html: string) {
-  if (el.dataset.html === html) return;
-  el.dataset.html = html;
-  el.classList.add('hide');
-  ctx.after(ctx.reduced ? 0 : 260, () => { el.innerHTML = html; el.classList.remove('hide'); });
 }
 
 // ---------- 1 · the problem ----------
@@ -221,8 +214,7 @@ const R3: RScreen = {
       rows[s].classList.add('lit');
       rows[s].querySelector('.tally')!.textContent = String(tally[s]);
       if (picks === 3) {
-        meaning.innerHTML = `The crowded side holds more balls, so <b>it loses one more often.</b>`;
-        meaning.classList.remove('hide');
+        say(ctx, meaning, 'The crowded side holds more balls, so <b>it loses one more often.</b>');
       }
       if (picks === 6) reveal();
       busy = false;

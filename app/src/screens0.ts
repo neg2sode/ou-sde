@@ -46,17 +46,32 @@ const WARP = 1.6;
 export const posOf = (step: number) => (step / GEN_STEPS) ** WARP;
 export const stepAt = (pos: number) => Math.round(GEN_STEPS * Math.min(1, Math.max(0, pos)) ** (1 / WARP));
 
-/** Loads each picture once; a failed one is tried again the next time it is asked for. */
+/** Loads each picture once, keeping count of how much has arrived (0 to 1); a failed one is tried again
+ *  the next time it is asked for. */
 function loader(urls: string[]) {
-  const got: (Promise<HTMLImageElement> | undefined)[] = [];
-  return (i: number) => got[i] ??= (async () => {
-    const im = new Image();
-    im.src = urls[i];
-    try { await im.decode(); } catch (e) { got[i] = undefined; throw e; }
-    return im;
-  })();
+  const got: (Promise<HTMLImageElement> | undefined)[] = [], part = urls.map(() => 0);
+  const load = async (i: number) => {
+    part[i] = 0;
+    try {
+      const res = await fetch(urls[i]);
+      if (!res.ok || !res.body) throw new Error(`${res.status} ${urls[i]}`);
+      const total = Number(res.headers.get('content-length')), reader = res.body.getReader(), chunks: BlobPart[] = [];
+      for (let n = 0; ;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        n += value.length;
+        if (total) part[i] = Math.min(1, n / total);
+      }
+      const im = new Image(), url = URL.createObjectURL(new Blob(chunks, { type: 'image/avif' }));
+      im.src = url;
+      try { await im.decode(); } finally { URL.revokeObjectURL(url); }
+      return im;
+    } catch (e) { got[i] = undefined; throw e; }
+  };
+  return { get: (i: number) => got[i] ??= load(i), part };
 }
-const sheet = loader(SHEETS), start = loader(STARTS);
+const sheets = loader(SHEETS), starts = loader(STARTS);
 
 const Z1: RScreen = {
   title: 'How AI generates an image',
@@ -70,6 +85,7 @@ const Z1: RScreen = {
           <div class="gen-img" style="width:${SIDE}px;height:${SIDE}px">
             <canvas width="${PX}" height="${PX}" role="img" aria-label="The picture at the chosen step"></canvas>
             <svg viewBox="0 0 ${PX} ${PX}" aria-hidden="true"><circle class="halo" r="5"/><circle class="ringed" r="5"/></svg>
+            <div class="gen-load fade hide" role="status"><div><span>Loading the steps</span><span class="mono pc"></span></div><i><u></u></i></div>
           </div>
           <div class="gen-side">
             <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" class="chart" aria-hidden="true">
@@ -84,7 +100,7 @@ const Z1: RScreen = {
             <input class="gen-slider" type="range" min="0" max="1000" value="0" disabled aria-label="Step, from noise to picture" style="margin-left:${PL - 8}px;width:${W - PL - PR + 16}px">
           </div>
         </div>
-        <p class="caption gen-say">Drag to see the steps. The line follows one pixel.</p>
+        <p class="caption gen-say fade"></p>
         <p class="small muted gen-note">Recorded from a real model, OpenAI’s guided-diffusion (2021): 256 × 256 pixels, 50 steps.</p>
       </div>`);
     const q = <T extends Element>(s: string) => ctx.el.querySelector<T>(s)!;
@@ -109,6 +125,11 @@ const Z1: RScreen = {
       slider.setAttribute('aria-valuetext', `step ${n} of ${GEN_STEPS}`);
       if (n === GEN_STEPS) ctx.nextPrimary(true);
     }
+    /** Taps count only once the run has been seen, or the reader has taken hold of the slider. */
+    let armed = false;
+    function arm(hint: string) { if (!armed) { armed = true; ctx.tap(onTap, hint); } }
+    function disarm() { armed = false; ctx.tap(null); }
+    const AGAIN = 'Tap anywhere to start from different noise';
     function play() {
       const id = ++playing, t0 = performance.now(), hold = 700, dur = 5200;
       ctx.frame(t => {
@@ -116,6 +137,7 @@ const Z1: RScreen = {
         const f = Math.min(1, Math.max(0, (t - t0 - hold) / dur));
         at(stepAt(f), false);
         slider.value = String(Math.round(1000 * f));
+        if (f >= 1) arm(AGAIN);
         return f < 1;
       });
     }
@@ -127,30 +149,52 @@ const Z1: RScreen = {
       slider.disabled = true;
       mark(0);
     }
+    const loadEl = q<HTMLElement>('.gen-load'), DRAG = 'Drag to see the steps. The line follows one pixel.';
+    /** While the steps of run i are on their way, show how much has arrived (not for a wait too short to notice). */
+    function loading(i: number, id: number) {
+      const t0 = performance.now();
+      ctx.frame(now => {
+        if (id !== playing || img) { loadEl.classList.add('hide'); return false; }
+        const f = sheets.part[i];
+        loadEl.querySelector('.pc')!.textContent = f ? `${Math.floor(100 * f)}%` : '';
+        loadEl.querySelector('u')!.style.transform = `scaleX(${f})`;
+        if (now - t0 > 250) loadEl.classList.remove('hide');
+      });
+    }
     async function open(i: number) {
       const id = ++playing;
       let next: HTMLImageElement | undefined;
-      void start(i).then(im => {
+      disarm();
+      slider.disabled = true;
+      void starts.get(i).then(im => {
         if (next || !ctx.alive() || id !== playing) return;
         reset(i);
         g2.drawImage(im, 0, 0);
+        loading(i, id);
       }).catch(() => {});
-      try { next = await sheet(i); } catch {
-        if (ctx.alive() && id === playing) { q('.gen-say').textContent = 'The recording did not load. Check the connection, then tap to try again.'; ctx.nextPrimary(true); }
+      try { next = await sheets.get(i); } catch {
+        if (!ctx.alive() || id !== playing) return;
+        playing++;                       // the indicator goes
+        run = i; img = null;             // a tap tries this one again
+        say(ctx, q<HTMLElement>('.gen-say'), 'The steps did not load. Check the connection, then tap to try again.');
+        ctx.nextPrimary(true);
+        arm('Tap anywhere to try again');
         return;
       }
       if (!ctx.alive() || id !== playing) return;
-      q('.gen-say').textContent = 'Drag to see the steps. The line follows one pixel.';
+      say(ctx, q<HTMLElement>('.gen-say'), DRAG);
       reset(i);
       img = next;
       slider.disabled = false;
       at(0);
-      if (ctx.reduced) ctx.nextPrimary(true); else play();
-      void start((i + 1) % STARTS.length).catch(() => {});
-      void sheet((i + 1) % SHEETS.length).catch(() => {});   // so the next tap answers at once
+      if (ctx.reduced) { ctx.nextPrimary(true); arm(AGAIN); } else play();
+      const after = (i + 1) % SHEETS.length;   // so the next tap answers at once
+      void starts.get(after).catch(() => {});
+      void sheets.get(after).catch(() => {});
     }
+    function onTap() { if (!dragged) void open(img ? (run + 1) % SHEETS.length : run); }
     // Dragging takes over from the playback. A drag that ends off the slider must not count as a tap.
-    slider.addEventListener('pointerdown', () => { playing++; dragged = true; });
+    slider.addEventListener('pointerdown', () => { playing++; dragged = true; arm(AGAIN); });
     const release = () => setTimeout(() => { dragged = false; }, 0);
     addEventListener('pointerup', release); addEventListener('pointercancel', release);
     ctx.onLeave(() => { playing++; removeEventListener('pointerup', release); removeEventListener('pointercancel', release); });
@@ -161,10 +205,11 @@ const Z1: RScreen = {
       if (to === undefined) return;
       e.preventDefault(); e.stopPropagation();
       playing++;
+      arm(AGAIN);
       at(Math.min(GEN_STEPS, Math.max(0, to)));
     });
+    say(ctx, q<HTMLElement>('.gen-say'), DRAG);
     void open(0);
-    ctx.tap(() => { if (!dragged) void open(img ? (run + 1) % SHEETS.length : run); }, 'Tap anywhere to start from different noise');
   },
 };
 
@@ -277,15 +322,14 @@ const Z2: RScreen = {
       shown.forEach((r, u) => setUrn(u, r[n]));
       tEl.textContent = String(n);
     }
-    let playing = 0, finish: (() => void) | null = null;
+    let playing = 0;
     function play(back: boolean, done: () => void) {
       const id = ++playing, t0 = performance.now(), dur = ctx.reduced ? 0 : 4600;
-      finish = () => { playing++; finish = null; show_(back ? 0 : MIX_STEPS); done(); };
       ctx.frame(now => {
         if (id !== playing) return false;
         // slow near the clumps, where single moves can be followed
         const f = dur ? Math.min(1, Math.max(0, now - t0) / dur) : 1, u = back ? 1 - f : f;
-        if (f >= 1) { finish?.(); return false; }
+        if (f >= 1) { show_(back ? 0 : MIX_STEPS); done(); return false; }
         show_(Math.round(MIX_STEPS * u ** 1.7));
       });
     }
@@ -293,10 +337,7 @@ const Z2: RScreen = {
       runs = forward(); choose(0); t = -1; show_(0);
       ctx.el.querySelector('.mix-note')!.classList.add('hide');
       say(ctx, sayEl, 'At every step, one ball picked at random crosses to the other side. The two clumps of urns melt into one.');
-      const id = ++playing;
-      const start = () => { if (id === playing) play(false, () => ctx.tap(tap, 'Tap anywhere to run it backwards')); };
-      finish = start;
-      ctx.after(wait, start);
+      ctx.after(wait, () => play(false, () => ctx.tap(tap, 'Tap anywhere to run it backwards')));
     }
     function rewind() {
       runs = backward(); choose(MIX_STEPS); t = -1; show_(MIX_STEPS);
@@ -306,11 +347,10 @@ const Z2: RScreen = {
     }
     let mixed = false;
     function tap() {
-      if (finish) return finish();       // a tap while it runs jumps to the end
+      ctx.tap(null);       // a run always plays to its end
       mixed = !mixed;
       if (mixed) rewind(); else melt(500);
     }
-    ctx.tap(tap);
     melt(ctx.reduced ? 0 : 1100);
   },
 };
@@ -437,8 +477,8 @@ const Z3: RScreen = {
       time(S0);
       ctx.sound.tick();
     }
-    let finish: (() => void) | null = null;
     function zoom() {
+      ctx.tap(null);       // the zoom always plays to its end
       const me = ++id, noise = Array.from({ length: FINE * S }, gauss);
       slider.disabled = true;
       slider.value = String(1000 * S0 / S);
@@ -455,13 +495,12 @@ const Z3: RScreen = {
         ctx.nextPrimary(true);
         ctx.tap(tap, 'Tap anywhere to see it again');
       };
-      finish = () => { id++; finish = null; if (n !== FINE) size(SIZES.length - 1, noise); limit(); };
       size(0, noise);
-      if (ctx.reduced) return finish();
+      if (ctx.reduced) { size(SIZES.length - 1, noise); return limit(); }
       SIZES.slice(1).forEach((_, i) => ctx.after(1900 + 1500 * i, () => { if (id === me) size(i + 1, noise); }));
-      ctx.after(1900 + 1500 * SIZES.length - 1500 + 300, () => { if (id === me) finish?.(); });
+      ctx.after(1900 + 1500 * SIZES.length - 1500 + 300, () => { if (id === me) limit(); });
     }
-    function tap() { if (dragged) return; if (finish) finish(); else zoom(); }
+    function tap() { if (!dragged) zoom(); }
     const move = (v: number) => { const s = S * v / 1000; time(s); curve(s); };
     const release = () => setTimeout(() => { dragged = false; }, 0);
     slider.addEventListener('pointerdown', () => { dragged = true; });
@@ -475,7 +514,6 @@ const Z3: RScreen = {
       slider.value = String(to);
       move(Number(slider.value));
     });
-    ctx.tap(tap);
     zoom();
   },
 };
@@ -540,6 +578,7 @@ const Z4: RScreen = {
     let n = 0;
     ctx.tap(() => {
       n++;
+      ctx.hold(1200);      // each stage gets time to arrive
       if (n <= 2) {
         show(ctx, `[data-a="${n}"]`);
         show(ctx, `[data-i="${n}"]`);

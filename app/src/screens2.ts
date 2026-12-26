@@ -40,7 +40,7 @@ export const R5: RScreen = {
 
     const pts = (ks: number[], m: number) => ks.slice(0, m).map((k, t) => `${c.X(t).toFixed(1)},${c.Y(k).toFixed(1)}`).join(' ');
     function run() {
-      finishCurrent?.();
+      if (finishCurrent) return;       // one path at a time, each drawn to its end
       g.querySelectorAll('.path').forEach(p => p.classList.add('old'));
       const ks = runPath(STEPS);
       const line = svgEl('polyline', { class: 'path', points: '' });
@@ -406,7 +406,7 @@ export const R9: RScreen = {
       svg.querySelector('.blab')!.innerHTML = svgSub('π', String(t + 1));
     }
     draw();
-    const setCard = (html: string) => { slot.classList.add('hide'); ctx.after(ctx.reduced ? 0 : 260, () => { slot.innerHTML = html; slot.classList.remove('hide'); }); };
+    const setCard = (html: string) => say(ctx, slot, html);
     const open = (h: string) => h.replace('fade hide', '');
 
     // Why: the update is a weighted sum with weights that never change. That is what a matrix does.

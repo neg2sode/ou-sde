@@ -2,7 +2,7 @@
 // Then why the distribution settles on Binomial(N, ½).
 import type { RScreen, RCtx } from './walk';
 import { N } from './scene';
-import { tpl, dists, sub, svgSub } from './ui';
+import { tpl, dists, sub, svgSub, heightOf } from './ui';
 
 const Kt = `K${sub('t')}`;
 const pit = (s: string | number = 't') => `π${sub(s)}`;
@@ -33,8 +33,8 @@ function tChart(o: { W: number; H: number; T: number; yMax: number; yTicks: numb
 }
 
 /**
- * Swap a box's content smoothly: the old content fades out on top while the new fades in,
- * and the box's height glides between the two, so nothing below it jumps.
+ * Swap a box's content smoothly: the old content fades out, then the new fades in, and the box's
+ * height glides between the two, so nothing below it jumps.
  */
 function crossfade(box: HTMLElement, html: string, reduced: boolean) {
   box.querySelectorAll('.xf-old').forEach(n => n.remove()); // finish a swap still in flight
@@ -43,11 +43,11 @@ function crossfade(box: HTMLElement, html: string, reduced: boolean) {
   next.className = 'xf-cur';
   next.innerHTML = html;
   if (reduced || !cur) { box.replaceChildren(next); box.style.height = ''; return; }
-  const h0 = box.offsetHeight;
+  const h0 = heightOf(box);
   cur.className = 'xf-old';
   next.style.opacity = '0';
   box.append(next);
-  const h1 = next.offsetHeight;
+  const h1 = heightOf(next);
   box.style.height = `${h0}px`;
   void box.offsetHeight; // commit the start height before animating
   requestAnimationFrame(() => {
@@ -58,7 +58,7 @@ function crossfade(box: HTMLElement, html: string, reduced: boolean) {
   setTimeout(() => {
     cur.remove();
     if (box.lastElementChild === next) box.style.height = '';
-  }, 420);
+  }, 620);
 }
 
 /** A tap-through screen: each stage crossfades the line of text and the card. */
@@ -70,6 +70,7 @@ function stages(ctx: RCtx, steps: { say: string; card: string; then?: () => void
   let i = 0;
   const go = () => {
     const s = steps[i];
+    ctx.hold(620);
     crossfade(sayEl, s.say, ctx.reduced);
     crossfade(slot, s.card, ctx.reduced);
     // keep the key line of each earlier stage, small, so the derivation can be read top to bottom;

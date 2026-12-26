@@ -4,6 +4,12 @@ Times are UTC+8; most recent first. New entries go at the top.
 
 ## 2026-12-26
 
+### 16:00 · Smooth text, unhurried taps, loading progress
+- **Text changes in order**, in every chapter: the old fades out completely, the words change unseen, the new fades in, and the height glides. Before, the words changed while still more than half visible.
+- **Fonts are served with the site** and loaded before the first screen shows, so text no longer jumps from a fallback font. A page whose fonts cannot load still appears, after 2.5 s at most.
+- **Quick tapping no longer skips ahead**: a tap counts once the last one's text and motion have landed, a held key counts once, and Chapter 0's animations play to their end before the tap hint appears.
+- Chapter 0, screen 1 shows how much of a picture has loaded, on the noise.
+
 ### 15:38 · Smoother round buttons
 - The ring around the sound, pen and close buttons is drawn as a vector circle. As a thin border it was forced onto whole pixels at the frame's scale, and its top and bottom looked rough.
 

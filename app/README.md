@@ -40,6 +40,7 @@ src/
   screens2.ts      5–9: K_t, its distribution, π_t as a row vector, one step, the matrix P
   screens3.ts      10–13: π₀Pᵗ, moments, 𝔼[F(K_t)], F as a column vector f
   screens4.ts      14–16: the mean, the variance, the binomial limit
+  fonts.css, .ts   the fonts, served with the site (assets/fonts/, SIL OFL) and loaded before the first screen
   styles.css       palette tokens and shared pieces
   rewrite.css      the screens' own styles
   sound.ts         WebAudio ticks; mute is remembered

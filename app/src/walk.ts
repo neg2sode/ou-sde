@@ -5,6 +5,7 @@ import { shelfFor, keepsAt, markAt, MARKS } from './shelf';
 import * as sound from './sound';
 import { CHAPTER_SCREENS } from './screens';
 import { chapter } from './chapters';
+import { fontsReady } from './fonts';
 
 export interface Btn { label: string; onClick: () => void; primary?: boolean }
 export interface RCtx {
@@ -14,6 +15,8 @@ export interface RCtx {
   centre(a: Btn | null): HTMLButtonElement | null;
   /** Make the whole screen tappable (also Space). The hint shows in the footer until the first tap. */
   tap(fn: (() => void) | null, hint?: string): void;
+  /** Taps wait for at least this long, so quick tapping cannot run ahead of the text and the motion. */
+  hold(ms: number): void;
   after(ms: number, fn: () => void): void;
   wait(ms: number): Promise<void>;
   frame(fn: (now: number) => boolean | void): void;
@@ -317,7 +320,10 @@ function showNext() {
 // heavy work when it starts (simulating thousands of runs) never stalls an animation in flight.
 // A newer go() during either phase takes over cleanly.
 const OUT_MS = 170, IN_MS = 320;
-let nav = 0;
+// Each tap gets at least TAP_MS before the next one counts, and the buttons wait for a screen change to end.
+const TAP_MS = 650;
+let nav = 0, quietUntil = 0, movingUntil = 0;
+const hold = (ms: number) => { quietUntil = Math.max(quietUntil, performance.now() + ms); };
 function go(i: number) {
   const token = ++nav;
   const dir = i >= at ? 1 : -1, first = !host.firstElementChild;
@@ -350,6 +356,8 @@ function go(i: number) {
     old.animate([{ opacity: o, transform: tf === 'none' ? 'none' : tf }, { opacity: 0, transform: `translateX(${-dir * 12}px)` }],
       { duration: out, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' });
   }
+  movingUntil = performance.now() + (first || reduced ? 0 : out + IN_MS);
+  if (!first && !reduced) hold(out + IN_MS);
   const build = () => {
     if (token !== nav) return;
     host.querySelectorAll(':scope > .content').forEach(o => o.remove());
@@ -385,6 +393,7 @@ function go(i: number) {
           mid.append(h);
         }
       },
+      hold: ms => { if (live()) hold(ms); },
       after: (ms, fn) => { const t = setTimeout(() => live() && fn(), ms); cleanups.push(() => clearTimeout(t)); },
       wait: ms => new Promise(res => { const t = setTimeout(() => live() && res(), ms); cleanups.push(() => clearTimeout(t)); }),
       frame: fn => {
@@ -410,7 +419,8 @@ function go(i: number) {
 }
 
 function tapped() {
-  if (!tapFn) return;
+  if (!tapFn || performance.now() < quietUntil) return;
+  if (!reduced) hold(TAP_MS);
   mid.querySelector('.tap-hint')?.classList.add('gone');
   tapFn();
 }
@@ -421,15 +431,17 @@ viewport.addEventListener('click', e => {
 });
 
 next.addEventListener('click', () => {
+  if (performance.now() < movingUntil) return;
   if (at < SCREENS.length - 1) return go(at + 1);
   location.href = NEXT_CH ? `../${NEXT_CH.n}/` : '../';
 });
-back.addEventListener('click', () => go(at - 1));
+back.addEventListener('click', () => { if (performance.now() >= movingUntil) go(at - 1); });
 dots.addEventListener('click', e => {
   const b = (e.target as HTMLElement).closest<HTMLElement>('[data-j]');
   if (b) go(Number(b.dataset.j));
 });
 addEventListener('keydown', e => {
+  if (e.repeat && (e.key === ' ' || e.key === 'Enter' || e.key.startsWith('Arrow'))) { if (e.key === ' ') e.preventDefault(); return; }   // a held key counts once
   // Inside the whiteboard the board has its own keys (P is its pen); Escape still closes it,
   // unless the board used it to close one of its own panels.
   if (e.target instanceof HTMLElement && e.target.closest('.wb')) {
@@ -445,5 +457,5 @@ addEventListener('keydown', e => {
 
 const fromHash = () => Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1);
 addEventListener('hashchange', () => { const i = fromHash(); if (i !== at) go(i); });
-go(fromHash());
+void fontsReady.then(() => { app.classList.add('ready'); go(fromHash()); });
 

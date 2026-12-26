@@ -1,3 +1,4 @@
+@import './fonts.css';
 /* Tokens: the owner's palette (light on :root, dark in the media block; see DARK-MODE rules), plus a few derived roles. */
 :root{
   color-scheme: light dark;
@@ -42,7 +43,6 @@
   --font-display: 'Space Grotesk', system-ui, sans-serif;
   --font-body: Inter, system-ui, sans-serif;
   --font-maths: 'JetBrains Mono', ui-monospace, monospace;
-  --font-story: Newsreader, Georgia, serif;
   --ease-camera: cubic-bezier(0.65, 0, 0.35, 1);
 }
 @media (prefers-color-scheme: dark) {
@@ -164,7 +164,6 @@ button:focus-visible, [tabindex]:focus-visible{ outline: 2px solid var(--accent)
 }
 .card{ flex: 1 1 0; min-width: 0; padding: 22px 28px; display: flex; flex-direction: column; gap: 12px; }
 .mono{ font-family: var(--font-maths); }
-.serif{ font-family: var(--font-story); font-style: italic; }
 .muted{ color: var(--secondary-text); }
 .fw{ color: var(--forward); }
 .bw{ color: var(--backward); }

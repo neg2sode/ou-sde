@@ -5,12 +5,35 @@ import { N } from './scene';
 export const tpl = (h1: string, body: string) =>
   `<div class="screen">${h1 ? `<h1 class="h1">${h1}</h1>` : ''}<div class="body r-body">${body}</div></div>`;
 
-/** Swap a line of meaning in place: fade out, change, fade in. */
+export const SWAP_OUT = 240, SWAP_IN = 380;   // the same times as .swap in rewrite.css
+/** An element's height in the frame's own pixels (offsetHeight can include the frame's zoom). */
+export const heightOf = (el: Element) => parseFloat(getComputedStyle(el).height) || 0;
+
+/**
+ * Change a line of text (or a card) in place, strictly in order: the old fades out completely, the content
+ * changes while nothing shows, the new fades in and the height glides, so nothing around it jumps.
+ * Asked again while the old is still fading out, it goes straight to the newest content.
+ */
 export function say(ctx: RCtx, el: HTMLElement, html: string) {
   if (el.dataset.html === html) return;
   el.dataset.html = html;
-  el.classList.add('hide');
-  ctx.after(ctx.reduced ? 0 : 260, () => { el.innerHTML = html; el.classList.remove('hide'); });
+  if (el.dataset.swapping) return;
+  if (ctx.reduced) { el.innerHTML = html; el.classList.remove('hide'); return; }
+  ctx.hold(SWAP_OUT + SWAP_IN);
+  const empty = !el.innerHTML.trim() || el.classList.contains('hide');
+  el.classList.add('swap', 'hide');
+  const put = () => {
+    delete el.dataset.swapping;
+    const h0 = heightOf(el);
+    el.innerHTML = el.dataset.html!;
+    const h1 = heightOf(el);
+    if (!empty && Math.abs(h1 - h0) > 1) el.animate([{ height: `${h0}px` }, { height: `${h1}px` }], { duration: SWAP_IN, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' });
+    void getComputedStyle(el).opacity;   // start the fade from here
+    el.classList.remove('hide');
+  };
+  if (empty) return put();
+  el.dataset.swapping = '1';
+  ctx.after(SWAP_OUT, put);
 }
 
 // ---------- the exact maths ----------

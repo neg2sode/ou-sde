@@ -2,6 +2,7 @@
 // otherwise it loads the walk itself.
 import './styles.css';
 import './rewrite.css';
+import './fonts';   // starts fetching the fonts alongside the walk
 
 // Narrow means a phone. Short means a phone only on a touch screen: on a Mac, a docked
 // DevTools panel makes the window short, and that must not swap the walk for the card.
