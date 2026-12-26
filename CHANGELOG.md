@@ -2,6 +2,17 @@
 
 Times are UTC+8; most recent first. New entries go at the top.
 
+## 2026-12-26
+
+### 15:24 · Chapter 0: where the walk is going
+- A new four-screen introduction at `/ou-sde/0/`, meant to be skimmed.
+- **How AI generates an image**: four recorded runs of a real model (OpenAI's guided-diffusion, 256 × 256 pixels, 50 steps), from noise to a landscape. The reader drags through the steps; a line follows the brightness of one pixel. A tap starts from different noise.
+- **Fifty balls**: 2,000 simulated urns in two clumps melt into one bell; new urns drawn from the bell are run backwards, step by step with the exact chances, and the two clumps come back.
+- **More and more balls**: 50, 200, 1,000, 5,000 balls in the same frame, until the path and the bars are continuous; the Ornstein–Uhlenbeck and Fokker–Planck equations appear beside what they describe, and the reader drags through time.
+- **From discrete to continuous**: first time, then position; a matrix product, an ordinary and a partial differential equation.
+- **Tap anywhere** now includes the top bar, the footer with its hint, and the margins around the frame, in every chapter.
+- New tests: the recorded runs, the rewind returning to the two clumps, the bars approaching the Fokker–Planck density, and the density solving the equation.
+
 ## 2026-12-16
 
 ### 12:06 · Keep the central formula

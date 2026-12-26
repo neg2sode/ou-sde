@@ -70,7 +70,7 @@ app.innerHTML = `
   </aside>`;
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => app.querySelector(s) as T;
-const stage = $('.stage'), host = $('.content-host'), dots = $('.r-dots'), mid = $('.mid'), mute = $('.mute');
+const viewport = $('.viewport'), stage = $('.stage'), host = $('.content-host'), dots = $('.r-dots'), mid = $('.mid'), mute = $('.mute');
 const back = $<HTMLButtonElement>('.btn-back'), next = $<HTMLButtonElement>('.btn-next');
 const pen = $('.pen'), wb = $('.wb'), wbBoard = $('.wb-board'), wbWhere = $('.wb-where');
 const shelfList = $('.shelf-list'), keepBig = $('.keep-big');
@@ -322,7 +322,7 @@ function go(i: number) {
   cleanups = [];
   tapFn = null;
   current = {};          // the old screen's timers and frames stop now
-  host.classList.remove('tappable');
+  viewport.classList.remove('tappable');
   at = Math.max(0, Math.min(SCREENS.length - 1, i));
   // The address names the screen (#7 is screen 7), so a reload keeps the place
   // and a link can point at any screen. The first screen has a clean address.
@@ -373,7 +373,7 @@ function go(i: number) {
       tap: (fn, hint) => {
         if (!live()) return;
         tapFn = fn;
-        host.classList.toggle('tappable', !!fn);
+        viewport.classList.toggle('tappable', !!fn);
         mid.replaceChildren();
         if (fn && hint) {
           const h = document.createElement('div');
@@ -411,7 +411,8 @@ function tapped() {
   mid.querySelector('.tap-hint')?.classList.add('gone');
   tapFn();
 }
-host.addEventListener('click', e => {
+// Anywhere means anywhere: the bar, the footer with its hint, and the margins around the frame too.
+viewport.addEventListener('click', e => {
   if ((e.target as HTMLElement).closest('button, a, input')) return;
   tapped();
 });

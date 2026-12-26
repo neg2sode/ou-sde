@@ -6,6 +6,12 @@ export interface Chapter { n: number; title: string; about: string; screens: num
 
 export const CHAPTERS: Chapter[] = [
   {
+    n: 0,
+    title: 'Why Fokker–Planck',
+    about: 'Where the walk is going. AI makes a picture by removing noise in small steps. Fifty balls moved at random can be run backwards in the same way, and with more and more balls they lead to the Ornstein–Uhlenbeck process and the Fokker–Planck equation.',
+    screens: 4,
+  },
+  {
     n: 1,
     title: 'From one random pick to the binomial',
     about: 'Fifty balls, a line, one random pick per step. The count becomes a random variable, its distribution a row vector, each step a matrix multiplication; then the mean and variance worked out exactly, and why it all settles into a binomial.',

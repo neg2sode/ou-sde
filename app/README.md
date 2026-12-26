@@ -34,6 +34,8 @@ src/
   walk.ts          the frame: 1280 × 800 scaled with CSS zoom, progress, sound, whiteboard drawer, Back/Next, tap anywhere
   scene.ts         the balls and the line; the world that carries from screen to screen
   ui.ts            the exact maths (π_t, P, one step), the page template, small helpers
+  screens0.ts      Chapter 0: image generation, fifty balls rewound, more and more balls, discrete to continuous
+  assets/noise/    Chapter 0's recorded runs: one sheet of 51 states per picture, and one pixel's path (paths.json)
   screens.ts       1–4: the model, one step, the pick is chance, let it run; CHAPTER_SCREENS
   screens2.ts      5–9: K_t, its distribution, π_t as a row vector, one step, the matrix P
   screens3.ts      10–13: π₀Pᵗ, moments, 𝔼[F(K_t)], F as a column vector f
@@ -41,7 +43,7 @@ src/
   styles.css       palette tokens and shared pieces
   rewrite.css      the screens' own styles
   sound.ts         WebAudio ticks; mute is remembered
-test/model.test.ts the claims on screen, checked exactly
+test/              the claims on screen, checked exactly
 vendor/ink-board/  the owner's ink module (MIT), used by the whiteboard
 legacy/            the original walk, kept as reference only (see legacy/README.md)
 ```

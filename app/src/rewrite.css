@@ -2,7 +2,7 @@
 .r-viewport { display: flex; align-items: center; justify-content: center; }
 .r-stage-frame { position: relative; transform: none; flex: none; }
 .r-dots .anchor.now > i { background: var(--text); width: 22px; }
-.content-host.tappable { cursor: pointer; }
+.viewport.tappable { cursor: pointer; }
 
 .tap-hint { display: flex; align-items: center; gap: 12px; font-size: 15px; color: var(--secondary-text); transition: opacity 0.5s; }
 .tap-hint.gone { opacity: 0; }
@@ -339,6 +339,69 @@ body.contents-page { overflow: auto; -webkit-user-select: text; user-select: tex
 .btn-next { transition: opacity 0.35s ease, transform 0.35s ease, background 0.4s, color 0.4s; }
 .btn-next.waiting { opacity: 0; transform: translateY(6px); pointer-events: none; }
 
+/* ---------- chapter 0: why Fokker–Planck ---------- */
+.ch0 .chart .mid { stroke: var(--hairline); stroke-width: 1.5; stroke-dasharray: 4 5; }
+.h1:has(+ .body .gen, + .body .balanced) { text-wrap: balance; }
+.gen-row { display: flex; gap: 28px; align-items: flex-start; }
+.gen-img { position: relative; flex: none; border-radius: 12px; overflow: hidden; background: var(--sunken); }
+.gen-img canvas, .gen-img svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.gen-img circle { fill: none; stroke: #ffffff; stroke-width: 1.3; }
+.gen-img circle.halo { stroke: #161616; stroke-width: 3; }
+.gen-side { display: flex; flex-direction: column; gap: 10px; }
+.gen .path { fill: none; stroke: var(--text); stroke-width: 2; stroke-linejoin: round; }
+.gen .path.seen { opacity: 0.22; }
+.gen .here-dot { fill: var(--text); }
+.gen-slider { margin: 0; height: 26px; accent-color: var(--text); cursor: grab; touch-action: none; }
+.gen-slider:active { cursor: grabbing; }
+.gen-slider:disabled { opacity: 0.4; pointer-events: none; }
+.gen .caption { min-height: 0; margin-top: 8px; }
+.gen-note { margin: 0; }
+.ch0 .chart .cursor { stroke: var(--text); stroke-width: 1; opacity: 0.5; }
+.ch0 .chart .curve { fill: none; stroke: var(--forward); stroke-width: 2.5; }
+.ch0 .chart .fillcurve { fill: var(--forward); fill-opacity: 0.3; }
+.ch0 .chart .hbar { fill: var(--forward); opacity: 0.7; }
+.ch0 .chart .dlab { font-family: var(--font-body); font-size: 13px; fill: var(--secondary-text); }
+.mix { gap: 14px; }
+.mix-row { display: flex; gap: 56px; align-items: center; margin-top: 6px; }
+.mix-urns { display: flex; flex-direction: column; gap: 22px; }
+.mix-urn { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.mix-urn .divider { stroke: var(--text); stroke-width: 2.5; stroke-linecap: round; }
+.mix-urn .ball { fill: var(--secondary-text); transition: transform 0.28s ease; }
+.mix-urn .mix-k { color: var(--text); font-size: 18px; }
+.mix-key { display: inline-block; margin-left: 8px; border: 6px solid transparent; border-top: 0; border-bottom: 10px solid var(--text); }
+.mix-key.k1 { border-bottom-color: var(--secondary-text); }
+.mix-mark { fill: var(--text); }
+.mix-mark.k1 { fill: var(--secondary-text); }
+.mix .caption, .lim .caption { min-height: 26px; }
+.lim { gap: 8px; }
+.lim-n { font-size: 20px; }
+.lim-n b { font-size: 26px; }
+.lim-row { display: flex; gap: 24px; }
+.lim-col { display: flex; flex-direction: column; }
+.lim-gap { height: 26px; }
+.lim .path { fill: none; stroke: var(--text); stroke-width: 1.6; stroke-linejoin: round; }
+.lim .lay { transition: opacity 0.7s ease; }
+.lim .bars { transition: opacity 1s ease; }
+.lim .here-dot { fill: var(--text); }
+.lim-eq { margin-top: 10px; padding: 0 0 0 58px; display: flex; flex-direction: column; gap: 4px; }
+.lim-col + .lim-col .lim-eq { padding-left: 12px; }
+.lim-eq .eq { white-space: nowrap; font-size: 21px; line-height: 1.3; }
+.lim .caption { margin-top: 10px; }
+.road { display: flex; align-items: stretch; gap: 14px; }
+.stop { width: 356px; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+.stop .label { font-size: 17px; }
+.stop .path { fill: none; stroke: var(--text); stroke-width: 2; stroke-linejoin: round; }
+.stop .lvl { stroke: var(--hairline); stroke-width: 1; }
+.stop .tick { stroke: var(--secondary-text); stroke-width: 1.5; }
+.kind { display: grid; grid-template-columns: 66px 1fr; row-gap: 6px; align-items: center; font-size: 15px; }
+.kind .chip { justify-self: start; text-transform: none; letter-spacing: 0; font-size: 14px; border: 1.5px dashed var(--secondary-text); background: transparent; }
+.kind .chip.cont { border: 1.5px solid var(--text); background: var(--text); color: var(--background); }
+.stop .eq { font-size: 17px; white-space: nowrap; }
+.road-arrow { display: flex; align-items: center; }
+.road-arrow i { position: relative; display: block; width: 24px; height: 2px; background: var(--secondary-text); }
+.road-arrow i::after { content: ''; position: absolute; right: -2px; top: -5px; border: 6px solid transparent; border-left: 9px solid var(--secondary-text); border-right: 0; }
+.z4 .caption { min-height: 26px; margin-top: 6px; }
+.road-end { width: 116px; height: 116px; border-radius: 10px; display: block; }
 
 /* Screen 7: the symbolic row over the numeric row, entry under entry. */
 .rowpair { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
