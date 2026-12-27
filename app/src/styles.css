@@ -170,7 +170,7 @@ button:focus-visible, [tabindex]:focus-visible{ outline: 2px solid var(--accent)
 .fw-bg{ background: var(--forward); }
 .bw-bg{ background: var(--backward); }
 .fade{ transition: opacity 1s ease; }
-.hide{ opacity: 0; }
+.hide{ opacity: 0; pointer-events: none; }
 .dim-able{ transition: opacity 1.4s ease 1.2s, filter 1.4s ease 1.2s; }
 .dimmed{ opacity: var(--dim-opacity); filter: grayscale(1); }
 .eq{ font-family: var(--font-maths); font-size: 20px; line-height: 1.5; }

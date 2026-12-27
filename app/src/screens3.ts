@@ -1,11 +1,11 @@
-// From one step to many (π_t = π₀Pᵗ), then moments, then 𝔼[F(K_t)], then f as a column vector.
+// From one step to many (π_s = π₀Pˢ), then moments, then 𝔼[F(K_s)], then f as a column vector.
 // The function is a capital F (you apply it); its column vector is a bold lower-case f (you multiply it).
 import type { RScreen, RCtx } from './walk';
 import { N } from './scene';
 import { tpl, say, dists, sub, mark } from './ui';
 
-const Kt = `K${sub('t')}`;
-const pit = (s: string | number = 't') => `π${sub(s)}`;
+const Kt = `K${sub('s')}`;
+const pit = (s: string | number = 's') => `π${sub(s)}`;
 const E = '𝔼';
 /** The function: capital F, amber. Its column vector: bold lower-case f, amber. */
 const F = '<span class="ffun">F</span>';
@@ -27,7 +27,7 @@ function bars(p: number[], o: { W: number; H: number; kMax: number; scale: numbe
   return `<line class="ax" x1="${PL}" x2="${o.W - 6}" y1="${o.H - PB}" y2="${o.H - PB}"/>${rects}${ticks}`;
 }
 
-// ---------- 10 · many steps: π_t = π₀ Pᵗ ----------
+// ---------- 10 · many steps: π_s = π₀ Pˢ ----------
 export const R10: RScreen = {
   title: 'Many steps',
   run(ctx) {
@@ -44,23 +44,25 @@ export const R10: RScreen = {
         <div class="chain">${[0, 1, 2, 3, 4].map(t => (t ? arrow(t) : '') + mini(t)).join('')}</div>
         <p class="caption say fade" style="max-width:980px"></p>
         <div class="cards">
-          ${card('pow', `P${sup('t')} = P · P · … · P`, 'P multiplied by itself, t times')}
-          ${card('pit', `${pit()} = ${pit(0)} P${sup('t')}`, `the distribution of ${Kt}, from the start and t steps`)}
+          ${card('pow', `P${sup('s')} = P · P · … · P`, 'P multiplied by itself, s times')}
+          ${card('pit', `${pit()} = ${pit(0)} P${sup('s')}`, `the distribution of ${Kt}, from the start and s steps`)}
         </div>
       </div>`);
     const sayEl = ctx.el.querySelector<HTMLElement>('.say')!;
+    ctx.snap(0, 5);
     show(ctx, '[data-t="0"]');
     say(ctx, sayEl, `Every step multiplies by the same P. So start from ${pit(0)} and keep going.`);
     let t = 0;
     ctx.tap(() => {
       if (t >= 4) return;
       t++;
+      ctx.snap(t, 5);
       show(ctx, `[data-a="${t}"]`);
       ctx.after(ctx.reduced ? 0 : 250, () => show(ctx, `[data-t="${t}"]`));
       ctx.sound.tick();
       if (t === 2) say(ctx, sayEl, `${pit(2)} = ${pit(1)}P = (${pit(0)}P)P = ${pit(0)}P${sup(2)}: two steps are two copies of P.`);
       if (t === 4) {
-        say(ctx, sayEl, `So at any step t, the start and <b>t copies of one matrix</b> decide the whole distribution:`);
+        say(ctx, sayEl, `So at any step s, the start and <b>s copies of one matrix</b> decide the whole distribution:`);
         ctx.after(600, () => show(ctx, '.pow'));
         ctx.after(1600, () => { show(ctx, '.pit'); ctx.nextPrimary(true); });
       }
@@ -100,40 +102,43 @@ export const R11: RScreen = {
       const t = TS[i], p = all[t], m1 = moment(p, 1), m2 = moment(p, 2);
       const x = PL + (m1 + 0.5) * cw;
       svg.innerHTML = bars(p, { W, H, kMax: N, scale: Math.max(...p), PL, PB, ticks: [0, 10, 20, 25, 30, 40, 50] })
-        + `<text class="tk tbig" x="${W - 6}" y="-24" text-anchor="end">t = ${t}</text>`
-        + (stage >= 1 ? `<g class="mean"><line x1="${x}" x2="${x}" y1="-10" y2="${H - PB}"/><path d="M${x - 7},${H - PB + 12} L${x + 7},${H - PB + 12} L${x},${H - PB + 2} z"/><text x="${x + 8}" y="-14">${E}[K<tspan baseline-shift="sub" font-size="0.72em">t</tspan>] = ${m1.toFixed(2)}</text></g>` : '');
+        + `<text class="tk tbig" x="${W - 6}" y="-24" text-anchor="end">s = ${t}</text>`
+        + (stage >= 1 ? `<g class="mean"><line x1="${x}" x2="${x}" y1="-10" y2="${H - PB}"/><path d="M${x - 7},${H - PB + 12} L${x + 7},${H - PB + 12} L${x},${H - PB + 2} z"/><text x="${x + 8}" y="-14">${E}[K<tspan baseline-shift="sub" font-size="0.72em">s</tspan>] = ${m1.toFixed(2)}</text></g>` : '');
       tbl.innerHTML = `<span>${E}[${Kt}] = ${m1.toFixed(2)}</span><span>${E}[${Kt}${sup(2)}] = ${m2.toFixed(1)}</span><span class="muted">${E}[${Kt}${sup(3)}] = ${moment(p, 3).toFixed(0)}</span><span class="muted">…</span>`;
       if (stage >= 2) {
         seen.set(t, m1);
         trail.innerHTML = `<span class="muted">${E}[${Kt}] so far:</span>` + [...seen.entries()].sort((a, b) => a[0] - b[0])
-          .map(([tt, m]) => `<span class="chip-m${tt === t ? ' now' : ''}">t = ${tt}: ${m.toFixed(2)}</span>`).join('');
+          .map(([tt, m]) => `<span class="chip-m${tt === t ? ' now' : ''}">s = ${tt}: ${m.toFixed(2)}</span>`).join('');
       }
     }
     draw();
 
+    ctx.snap(0, 3);
     // Why first: we want a formula, not numbers. Then the route: the moments, which the reader already knows.
-    say(ctx, sayEl, `We can compute ${pit()} = ${pit(0)}P${sup('t')} for any t, but that gives 51 numbers, not a formula. We want the <b>exact form</b> of ${pit()}: how the shape depends on t.`);
+    say(ctx, sayEl, `We can compute ${pit()} = ${pit(0)}P${sup('s')} for any s, but that gives 51 numbers, not a formula. We want the <b>exact form</b> of ${pit()}: how the shape depends on s.`);
     ctx.tap(() => {
       if (stage === 0) {
         stage = 1;
+        ctx.snap(1, 3);
         say(ctx, sayEl, `We will get there through the <b>moments</b> of ${Kt}.`);
         ctx.after(500, () => show(ctx, '.mom'));
         show(ctx, '.mtable');
         draw();
       } else if (stage === 1) {
         stage = 2;
+        ctx.snap(2, 3);
         const s2 = ctx.el.querySelector<HTMLElement>('.say2')!;
         s2.innerHTML = `${Kt} takes only 51 values, so its first 50 moments pin ${pit()} down completely. <b>A formula for the moments gives a formula for ${pit()}.</b>`;
         show(ctx, '.say2'); show(ctx, '.mtrail');
         draw();
         ctx.nextPrimary(true);
-        ctx.tap(() => { i = (i + 1) % TS.length; draw(); ctx.sound.tick(); }, 'Tap anywhere for a later t');
+        ctx.tap(() => { i = (i + 1) % TS.length; draw(); ctx.sound.tick(); }, 'Tap anywhere for a later s');
       }
     }, 'Tap anywhere to continue');
   },
 };
 
-// ---------- 12 · one kind of question: 𝔼[F(K_t)] ----------
+// ---------- 12 · one kind of question: 𝔼[F(K_s)] ----------
 export const R12: RScreen = {
   title: 'Any average',
   run(ctx) {
@@ -153,7 +158,7 @@ export const R12: RScreen = {
       <div class="two">
         <div class="col">
           <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" class="chart fchart"></svg>
-          <div class="small muted legend"><span><i class="sw"></i><span>${pit()}(k), t = ${t}</span></span><span><i class="sw f"></i><span>${F}(k)</span></span></div>
+          <div class="small muted legend"><span><i class="sw"></i><span>${pit()}(k), s = ${t}</span></span><span><i class="sw f"></i><span>${F}(k)</span></span></div>
         </div>
         <div class="col side text-col" style="width:460px">
           <p class="say fade"></p>
@@ -219,17 +224,19 @@ export const R13: RScreen = {
         <div class="cards">
           ${card('fn', F, `a <b>function</b>: give it a count k, it gives back a number ${F}(k)`, 'you apply it')}
           ${card('fv', FV, `a <b>column vector</b>: the same 51 numbers, written as one object`, 'you multiply it')}
-          ${mark('avg', card('final', `${E}[${F}(${Kt})] = ${pit()} ${FV} = ${pit(0)} P${sup('t')} ${FV}`, 'the start, t steps, and the question, multiplied in order'))}
+          ${mark('avg', card('final', `${E}[${F}(${Kt})] = ${pit()} ${FV} = ${pit(0)} P${sup('s')} ${FV}`, 'the start, s steps, and the question, multiplied in order'))}
         </div>
       </div>`);
     const sayEl = ctx.el.querySelector<HTMLElement>('.say')!;
-    // Why: the average multiplies matching entries and adds, and π_t is already a row. So stack F's values in a column.
+    ctx.snap(0, 4);
+    // Why: the average multiplies matching entries and adds, and π_s is already a row. So stack F's values in a column.
     say(ctx, sayEl, `${E}[${F}(${Kt})] = Σ${sub('k')} ${pit()}(k) ${F}(k) multiplies <b>matching entries</b> and adds them up. ${pit()} is already a row vector; to write this as one product, put ${F}'s values in a column.`);
     ctx.after(1800, () => show(ctx, '.fvdef'));
     let stage = 0, busy = false;
     ctx.tap(async () => {
-      if (busy) return;
+      if (busy || stage > 2) return;
       busy = true;
+      ctx.snap(stage + 1, 4);
       if (stage === 0) {
         stage = 1;
         say(ctx, sayEl, `Now row × column: multiply entry k of ${pit()} by entry k of ${FV}, for every k, and add.`);
@@ -247,7 +254,7 @@ export const R13: RScreen = {
         ctx.after(800, () => show(ctx, '.fv'));
       } else if (stage === 2) {
         stage = 3;
-        say(ctx, sayEl, `With ${pit()} = ${pit(0)}P${sup('t')}, the whole average is one product:`);
+        say(ctx, sayEl, `With ${pit()} = ${pit(0)}P${sup('s')}, the whole average is one product:`);
         ctx.after(500, () => { show(ctx, '.final'); ctx.nextPrimary(true); });
       }
       busy = false;

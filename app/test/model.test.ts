@@ -42,18 +42,18 @@ describe('π_t = π₀Pᵗ', () => {
   it('agrees with the worked entry (π₆P)(5) = .319', () => {
     expect(fmtP(stepDist(all[6])[5])).toBe('.319');
   });
-  it('lives on one parity: K_t has the parity of t', () => {
+  it('lives on one parity: K_s has the parity of s', () => {
     for (const t of [10, 11, 50, 51]) for (let k = 0; k <= N; k++) if ((k + t) % 2) expect(all[t][k]).toBe(0);
   });
 });
 
 describe('the mean and the variance', () => {
   const all = dists(300);
-  it('𝔼[K_t] = N/2 (1 − (1 − 2/N)ᵗ)', () => {
+  it('𝔼[K_s] = N/2 (1 − (1 − 2/N)ˢ)', () => {
     all.forEach((p, t) => expect(mean(p)).toBeCloseTo(N / 2 * (1 - a ** t), 9));
     expect(mean(all[20])).toBeCloseTo(13.95, 2);
   });
-  it('Var(K_t) = N/4 + (1 − 4/N)ᵗ N(N − 1)/4 − (1 − 2/N)²ᵗ N²/4', () => {
+  it('Var(K_s) = N/4 + (1 − 4/N)ˢ N(N − 1)/4 − (1 − 2/N)²ˢ N²/4', () => {
     all.forEach((p, t) => expect(variance(p)).toBeCloseTo(N / 4 + b ** t * N * (N - 1) / 4 - a ** (2 * t) * N * N / 4, 8));
   });
   it('tends to N/2 and N/4', () => {

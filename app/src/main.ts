@@ -36,7 +36,7 @@ function phoneCard() {
       </svg>
       <h1>Open this on a desktop or an iPad.</h1>
       <p>The walk needs a large screen: room for the pictures, the maths beside them, and a whiteboard to work on.</p>
-      <div class="mono phone-eq"><span class="fw">π<sub>0</sub></span> P<sup>t</sup> <b class="fvec">f</b></div>
+      <div class="mono phone-eq"><span class="fw">π<sub>0</sub></span> P<sup>s</sup> <b class="fvec">f</b></div>
     </div>`;
 }
 

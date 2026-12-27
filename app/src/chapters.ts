@@ -17,6 +17,12 @@ export const CHAPTERS: Chapter[] = [
     about: 'Fifty balls, a line, one random pick per step. The count becomes a random variable, its distribution a row vector, each step a matrix multiplication; then the mean and variance worked out exactly, and why it all settles into a binomial.',
     screens: 16,
   },
+  {
+    n: 2,
+    title: 'From steps to continuous time',
+    about: 'The same fifty balls, but now a pick can come at any moment. The number of picks becomes Poisson, the matrix P becomes a matrix of rates Q, and the distribution follows a differential equation; solved exactly, it is a binomial at every time.',
+    screens: 16,
+  },
 ];
 
 export const chapter = (n: number) => CHAPTERS.find(c => c.n === n);

@@ -52,7 +52,7 @@ export function stepDist(p: number[]): number[] {
 /** π₀ = (1, 0, …, 0): every run starts with no balls on the left. */
 export const start = () => { const p = new Array<number>(N + 1).fill(0); p[0] = 1; return p; };
 
-/** π_t for t = 0 … tMax. */
+/** π_s for s = 0 … tMax. */
 export function dists(nMax: number): number[][] {
   const out = [start()];
   for (let n = 1; n <= nMax; n++) out.push(stepDist(out[n - 1]));
@@ -70,6 +70,57 @@ export function runPath(steps: number): number[] {
 /** The one-step chance P(k → j). */
 export const P = (k: number, j: number) => (j === k + 1 ? (N - k) / N : j === k - 1 ? k / N : 0);
 
+/** With n balls, all starting on the right: the average share on the left after s steps, 𝔼[K_s]/n. */
+export const share = (n: number, t: number) => (1 - (1 - 2 / n) ** t) / 2;
+
+/** Chapter 2: the chance k → j in one slot of length h (time in units of N steps): the matrix (1 − Nh) I + Nh P. */
+export const slotP = (k: number, j: number, h: number) => (k === j ? 1 - N * h : 0) + N * h * P(k, j);
+
+/** The matrix of rates, Q = N (P − I): entry k → j. */
+export const rateQ = (k: number, j: number) => N * (P(k, j) - (k === j ? 1 : 0));
+/** π_t in continuous time from K₀ = 0: each ball is on the left with chance ½(1 − e^(−2s)), independently. */
+export const lawAt = (s: number) => Array.from({ length: N + 1 }, (_, k) => (s <= 0 ? (k ? 0 : 1) : binomP(N, (1 - Math.exp(-2 * s)) / 2, k)));
+/** What comes into bar k and what leaves it, per unit of time. */
+export const flows = (p: number[], k: number) => ({ in: (k > 0 ? p[k - 1] * (N - k + 1) : 0) + (k < N ? p[k + 1] * (k + 1) : 0), out: N * p[k] });
+/** P(K = k) after 0, 1, 2, … slots of length h, up to time sMax. */
+export function slotEntry(h: number, sMax: number, k: number): number[] {
+  let p = start();
+  const out = [p[k]];
+  for (let i = 0; i < Math.round(sMax / h); i++) { const q = stepDist(p); p = p.map((v, j) => (1 - N * h) * v + N * h * q[j]); out.push(p[k]); }
+  return out;
+}
+
+/** The whole distribution at time t after slots of length h: π₀ (I + hQ)^(t/h). */
+export function slotLaw(h: number, t: number): number[] {
+  let p = start();
+  for (let i = 0; i < Math.round(t / h); i++) { const q = stepDist(p); p = p.map((v, j) => (1 - N * h) * v + N * h * q[j]); }
+  return p;
+}
+
+let picksCache: number[][] | null = null;
+/** π_t as the average of Chapter 1 over a Poisson number of picks: Σ P((#picks)_t = n) π₀Pⁿ, for t up to 2. */
+export function pickAverage(t: number): number[] {
+  picksCache ??= dists(170);
+  const out = new Array<number>(N + 1).fill(0);
+  picksCache.forEach((p, n) => { const w = poissonP(N * t, n); p.forEach((v, k) => { out[k] += w * v; }); });
+  return out;
+}
+
+/** The Taylor coefficients of π_t(k) at t = 0: (π₀ Qⁿ)(k) / n! for n = 0 … nMax. */
+export function taylorCoefs(k: number, nMax: number): number[] {
+  let v = start();
+  const out = [v[k]];
+  for (let n = 1; n <= nMax; n++) { const q = stepDist(v); v = v.map((x, j) => N * (q[j] - x) / n); out.push(v[k]); }
+  return out;
+}
+
+const lnFact = (n: number) => { let s = 0; for (let i = 2; i <= n; i++) s += Math.log(i); return s; };
+/** P(n successes in m trials of chance p). */
+export const binomP = (m: number, p: number, n: number) =>
+  n > m ? 0 : p === 1 ? (n === m ? 1 : 0) : Math.exp(lnFact(m) - lnFact(n) - lnFact(m - n) + n * Math.log(p) + (m - n) * Math.log(1 - p));
+/** P(n) for a Poisson distribution with this mean. */
+export const poissonP = (mean: number, n: number) => Math.exp(-mean + n * Math.log(mean) - lnFact(n));
+
 /** A probability, written so it reads as one: 1.0, .0, .181, or <.001 for tiny but not zero. */
 export const fmtP = (x: number) => (x === 0 ? '.0' : x === 1 ? '1.0' : x < 0.0005 ? '<.001' : x.toFixed(3).replace(/^0/, ''));
 
@@ -83,7 +134,7 @@ export const sub = (s: string | number) => `<sub>${s}</sub>`;
 /** A symbol with a subscript, inside SVG text. */
 export const svgSub = (base: string, s: string) => `${base}<tspan baseline-shift="sub" font-size="0.72em">${s}</tspan>`;
 
-/** Axes for k (0 … N, up) against steps t (0 … nMax, across). */
+/** Axes for k (0 … N, up) against steps s (0 … nMax, across). */
 export function kChart(o: { W: number; H: number; PL: number; PR: number; PT: number; PB: number; nMax: number; yLabel: string }) {
   const X = (n: number) => o.PL + (o.W - o.PL - o.PR) * n / o.nMax;
   const Y = (k: number) => o.PT + (o.H - o.PT - o.PB) * (1 - k / N);
@@ -92,7 +143,7 @@ export function kChart(o: { W: number; H: number; PL: number; PR: number; PT: nu
     <line class="ax" x1="${o.PL}" x2="${o.W - o.PR}" y1="${o.H - o.PB}" y2="${o.H - o.PB}"/>
     ${[0, 25, 50].map(v => `<text class="tk" x="${o.PL - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`).join('')}
     ${[0, o.nMax / 2, o.nMax].map(v => `<text class="tk" x="${X(v)}" y="${o.H - o.PB + 18}" text-anchor="middle">${v}</text>`).join('')}
-    <text class="tk" x="${(X(0) + X(o.nMax)) / 2}" y="${o.H - 6}" text-anchor="middle">step t</text>
+    <text class="tk" x="${(X(0) + X(o.nMax)) / 2}" y="${o.H - 6}" text-anchor="middle">step s</text>
     <text class="tk ylab" x="${o.PL}" y="${o.PT - 12}" text-anchor="middle">${o.yLabel}</text>`;
   return { X, Y, svg };
 }

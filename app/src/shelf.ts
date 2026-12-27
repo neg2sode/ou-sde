@@ -1,7 +1,7 @@
 // The formula shelf: the definitions and formulae that come back again and again, collected
 // beside the whiteboard. We choose them; readers write their own notes on the board.
 // What is kept and what is highlighted are separate. Keep the definitions that come back later
-// (not every formula: of the expectation formulae, only the central 𝔼[F(K_t)] = π_0 P^t f). Highlight rarely (MARKS).
+// (not every formula: of the expectation formulae, only the central 𝔼[F(K_s)] = π_0 P^s f). Highlight rarely (MARKS).
 import { sub } from './ui';
 
 export interface Keep {
@@ -13,15 +13,18 @@ export interface Keep {
   means: string;
   /** Shown when the formula is opened on the shelf. */
   more: string;
+  /** Related formulae, shown under "more" when it is opened. `after`: only once that screen of the chapter is finished. */
+  extra?: { eq: string; note: string; after?: number }[];
   /** The highlighted card (a Mark id on the same screen) its copy flies from. Without it, the formula just joins the shelf. */
   from?: string;
 }
 
 const sup = (s: string | number) => `<sup>${s}</sup>`;
-const Kt = `K${sub('t')}`;
-const pit = (s: string | number = 't') => `π${sub(s)}`;
+const Kt = `K${sub('s')}`;
+const pit = (s: string | number = 's') => `π${sub(s)}`;
 const F = '<span class="ffun">F</span>';
 const FV = '<b class="fvec">f</b>';
+const slotQ = `${pit('t+h')} = ${pit('t')} (I + hQ)`;
 
 export const KEEPS: Keep[] = [
   { id: 'odds', ch: 1, screen: 3, from: 'odds',
@@ -29,11 +32,11 @@ export const KEEPS: Keep[] = [
     means: 'the odds of one step from count k',
     more: 'One ball, picked from all N, crosses the line. It is on the right with chance (N − k)/N, so the count goes up; on the left with chance k/N, so it goes down. The odds depend on k alone, not on how the walk got there.' },
   { id: 'kt', ch: 1, screen: 5,
-    eq: Kt, means: 'the count on the left after t steps, a random variable',
-    more: `${Kt} is 0 at t = 0 in every run. After that, each run gives its own value.` },
+    eq: Kt, means: 'the count on the left after s steps, a random variable',
+    more: `${Kt} is 0 at s = 0 in every run. After that, each run gives its own value.` },
   { id: 'law', ch: 1, screen: 7, from: 'law',
     eq: `${pit()}(k) = P(${Kt} = k)`,
-    means: `the chance the count is k at step t; ${pit()} lists all 51, in order of k`,
+    means: `the chance the count is k at step s; ${pit()} lists all 51, in order of k`,
     more: `One number for each count k = 0, …, 50. They add up to 1: every run is somewhere.` },
   { id: 'row', ch: 1, screen: 7,
     eq: `${pit()} = (${pit()}(0), …, ${pit()}(50))`, means: `the distribution of ${Kt} as a row vector`,
@@ -42,14 +45,51 @@ export const KEEPS: Keep[] = [
     eq: `P${sub('kj')} = P(k → j)`, means: 'the matrix of one-step chances: row k = from, column j = to',
     more: `Each row adds up to 1, because from k the step goes somewhere. In row k only two entries are not 0: (N − k)/N in column k + 1, and k/N in column k − 1.` },
   { id: 'evolve', ch: 1, screen: 10,
-    eq: `${pit('t+1')} = ${pit()} P<br>${pit()} = ${pit(0)} P${sup('t')}`, means: 'one step is one multiplication by P; t steps are t of them',
-    more: `Entry by entry: ${pit('t+1')}(j) = Σ${sub('k')} ${pit()}(k) P${sub('kj')}. Then ${pit(2)} = ${pit(1)}P = (${pit(0)}P)P = ${pit(0)}P${sup(2)}, and so on: the start and t copies of one matrix decide the whole distribution.` },
+    eq: `${pit('s+1')} = ${pit()} P<br>${pit()} = ${pit(0)} P${sup('s')}`, means: 'one step is one multiplication by P; s steps are s of them',
+    more: `Entry by entry: ${pit('s+1')}(j) = Σ${sub('k')} ${pit()}(k) P${sub('kj')}. Then ${pit(2)} = ${pit(1)}P = (${pit(0)}P)P = ${pit(0)}P${sup(2)}, and so on: the start and s copies of one matrix decide the whole distribution.` },
   { id: 'fvec', ch: 1, screen: 13,
     eq: `${FV} = (${F}(0), …, ${F}(50))ᵀ`, means: `${F}'s values as a column vector, f${sub('k')} = ${F}(k)`,
     more: `${F} is a function: you apply it to a count. ${FV} is a column vector: you multiply by it. For example, ${F}(k) = k${sup(2)} gives ${FV} = (0, 1, 4, 9, …, 2500)ᵀ. Its partner is the row vector ${pit()}.` },
   { id: 'avg', ch: 1, screen: 13, from: 'avg',
-    eq: `𝔼[${F}(${Kt})] = ${pit()} ${FV}<br>${'&nbsp;'.repeat(8)} = ${pit(0)} P${sup('t')} ${FV}`, means: 'the start, t steps, and the question, multiplied in order',
+    eq: `𝔼[${F}(${Kt})] = ${pit()} ${FV}<br>${'&nbsp;'.repeat(8)} = ${pit(0)} P${sup('s')} ${FV}`, means: 'the start, s steps, and the question, multiplied in order',
     more: `Row times column: Σ${sub('k')} ${pit()}(k) f${sub('k')}, each chance times the value of ${F} there, added up. The chapter's central result.` },
+  { id: 'clock', ch: 2, screen: 1,
+    eq: 't = s/N', means: 'time: in one unit of t, each ball is picked once on average',
+    more: `One unit of t is N steps. A real change takes of order N steps, so on this clock every N changes at the same pace: by time t the gap N/2 − 𝔼[K] is multiplied by about e${sup('−2t')}.` },
+  { id: 'slot', ch: 2, screen: 3,
+    eq: `${pit('t+h')} =<br>${pit('t')} [(1 − Nh) I + Nh P]`, means: 'one slot of length h: multiply by the expected matrix',
+    more: 'With chance 1 − Nh there is no pick, and I changes nothing; with chance Nh there is one, and P is one step. The matrix is the average of the two. At h = 1/N it is P.',
+    extra: [{ eq: slotQ, note: 'the same slot, written with Q = N (P − I)', after: 7 }] },
+  { id: 'picks', ch: 2, screen: 4,
+    eq: `(#picks)${sub('t')}<br>~ Poisson(Nt)`, means: 'the number of picks by time t, once h → 0',
+    more: `P((#picks)${sub('t')} = n) = e${sup('−Nt')} (Nt)${sup('n')} / n!. Its mean is Nt: N picks per unit of time, one per ball.` },
+  { id: 'rates', ch: 2, screen: 7, from: 'rates',
+    eq: 'Q = N (P − I)', means: 'the matrix of rates: row k = from, column j = to',
+    more: `In row k: Q${sub('k,k−1')} = k to go down, Q${sub('k,k')} = −N on the diagonal, Q${sub('k,k+1')} = N − k to go up, 0 elsewhere. Every ball crosses at rate 1. Each row adds up to 0: what leaves k arrives next door.`,
+    extra: [{ eq: slotQ, note: 'one slot of length h' }] },
+  { id: 'ode', ch: 2, screen: 8, from: 'ode',
+    eq: `d${pit('t')}/dt = ${pit('t')} Q`, means: 'the speed of the distribution = the distribution × the rates',
+    more: `Entry k is what comes in minus what goes out: ${pit('t')}(k−1)·(N−k+1) + ${pit('t')}(k+1)·(k+1) − ${pit('t')}(k)·N. It is the continuous-time form of ${pit('s+1')} = ${pit()}P.` },
+  { id: 'bar', ch: 2, screen: 9,
+    eq: `d${pit('t')}(k)/dt = in − out`, means: 'one bar: what comes in minus what goes out',
+    more: `In: ${pit('t')}(k−1)·(N−k+1), coming up from k − 1, and ${pit('t')}(k+1)·(k+1), coming down from k + 1. Out: ${pit('t')}(k)·N. When in = out the bar is still.` },
+  { id: 'solution', ch: 2, screen: 10,
+    eq: `${pit('t')} = ${pit(0)} e${sup('tQ')}`, means: 'the distribution at any time t, from the start',
+    more: `e${sup('tQ')} = I + tQ + (tQ)${sup(2)}/2! + …: the Taylor series, since the n-th derivative at t = 0 is ${pit(0)}Q${sup('n')}. Entry k, j is the chance of going from k to j in time t. It is the continuous-time form of ${pit()} = ${pit(0)} P${sup('s')}.`,
+    extra: [{ eq: `(I + hQ)${sup('t/h')} → e${sup('tQ')}`, note: 'as h → 0: one factor I + hQ for each of the t/h slots' }] },
+  { id: 'agree', ch: 2, screen: 11, from: 'agree',
+    eq: `${pit(0)} e${sup('tQ')} =<br>Σ${sub('n')} P((#picks)${sub('t')} = n) ${pit(0)}P${sup('n')}`, means: 'solving the equation = averaging Chapter 1 over the number of picks',
+    more: `With Q = N (P − I), e${sup('tQ')} = e${sup('−Nt')} e${sup('NtP')} = Σ${sub('n')} e${sup('−Nt')} (Nt)${sup('n')}/n! · P${sup('n')}: the Poisson chance of n picks, times n steps of Chapter 1.` },
+  { id: 'avgrate', ch: 2, screen: 12,
+    eq: `d/dt 𝔼[${F}(K${sub('t')})] = ${pit('t')} Q ${FV}`, means: `how fast the average of ${F} changes`,
+    more: `(Q${FV})${sub('k')} = (N − k)[${F}(k+1) − ${F}(k)] + k[${F}(k−1) − ${F}(k)]: each rate times what that move adds to ${F}. With ${F}(k) = k it is N − 2k.` },
+  { id: 'exact', ch: 2, screen: 14, from: 'exact',
+    eq: `K${sub('t')} ~<br>Binomial(N, ½ (1 − e${sup('−2t')}))`, means: 'the whole distribution, exact at every time t',
+    more: `Each ball has its own clock of rate 1 and is on the left with chance ½ (1 − e${sup('−2t')}), independently of the others. The mean is N/2 · (1 − e${sup('−2t')}) and the variance N/4 · (1 − e${sup('−4t')}).` },
+  { id: 'balance', ch: 2, screen: 15,
+    eq: 'π Q = 0', means: 'π = Binomial(N, ½) is stationary: start there and you stay there',
+    more: `Balls keep crossing, but at every bar in = out, so d${pit('t')}/dt = 0. As t grows, ${pit('t')} tends to π from any start.`,
+    extra: [{ eq: 'π(k) (N−k) = π(k+1) (k+1)', note: 'the reason: between neighbours, up and down cancel' }] },
 ];
 
 /**
@@ -59,9 +99,13 @@ export const KEEPS: Keep[] = [
 export interface Mark { id: string; ch: number; screen: number }
 export const MARKS: Mark[] = [
   { id: 'odds', ch: 1, screen: 3 },   // k → k ± 1 and its odds
-  { id: 'law', ch: 1, screen: 7 },    // π_t(k) = P(K_t = k)
-  { id: 'step', ch: 1, screen: 9 },   // π_{t+1} = π_t P
-  { id: 'avg', ch: 1, screen: 13 },   // 𝔼[F(K_t)] = π_t f = π_0 P^t f, the chapter's central result
+  { id: 'law', ch: 1, screen: 7 },    // π_s(k) = P(K_s = k)
+  { id: 'step', ch: 1, screen: 9 },   // π_{s+1} = π_s P
+  { id: 'avg', ch: 1, screen: 13 },   // 𝔼[F(K_s)] = π_s f = π_0 P^s f, the chapter's central result
+  { id: 'rates', ch: 2, screen: 7 },  // Q = N (P − I)
+  { id: 'agree', ch: 2, screen: 11 }, // π₀e^(tQ) = Σ P(#picks = n) π₀Pⁿ
+  { id: 'exact', ch: 2, screen: 14 }, // K_t ~ Binomial(N, ½(1 − e^(−2t)))
+  { id: 'ode', ch: 2, screen: 8 },    // dπ/dt = πQ, the central result of chapter 2
 ];
 export const markAt = (ch: number, at: number) => MARKS.find(m => m.ch === ch && m.screen === at + 1);
 

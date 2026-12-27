@@ -2,6 +2,22 @@
 
 Times are UTC+8; most recent first. New entries go at the top.
 
+## 2026-12-28
+
+### 00:30 · Chapter 2: from steps to continuous time
+- **A new chapter of 16 screens** at `/ou-sde/2/`, now on the contents page and in the chapter menu.
+- **Picks at any moment**: why the clock should be t = s/N; time cut into slots, each with a pick or none; the number of picks becomes Poisson, the wait for the next one exponential, and each ball gets its own clock.
+- **The equation**: the matrix of rates Q = N(P − I), dπₜ/dt = πₜQ, and one bar as what comes in minus what goes out. Its solution πₜ = π₀e^(tQ) through the Taylor series, then through the slots, and the same answer from averaging Chapter 1 over the number of picks.
+- **Exactly**: the mean, the variance, and Kₜ ~ Binomial(N, ½(1 − e^(−2t))) at every time; why it stays at Binomial(N, ½); the two chapters side by side.
+- New tests check each of these results against exact computation.
+
+### 00:30 · Back through snapshots, chapter menu, formulae by chapter
+- **Back returns to the previous snapshot** on the step-by-step screens of every chapter, and from a screen's first snapshot to the end of the screen before. The left and right arrow keys step the same way.
+- **Notation**: s now counts steps (Chapter 1) and t is time (Chapters 0 and 2), with t = s/N.
+- **Chapter menu**: "Chapter n" in the top left corner opens the list of chapters.
+- **Formulae** are shown one chapter at a time, and some open with a related formula underneath.
+- A drag never counts as a tap, and hidden parts of a screen no longer catch the mouse.
+
 ## 2026-12-26
 
 ### 16:00 · Smooth text, unhurried taps, loading progress

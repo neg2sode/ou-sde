@@ -1,10 +1,10 @@
 // The frame: progress, sound, a whiteboard, Back / Next, tap anywhere.
 import { createBoard, type Board } from '../vendor/ink-board/ink-board.js';
 import { loadBoard } from '../vendor/ink-board/store.js';
-import { shelfFor, keepsAt, markAt, MARKS } from './shelf';
+import { shelfFor, keepsAt, markAt, KEEPS, MARKS } from './shelf';
 import * as sound from './sound';
 import { CHAPTER_SCREENS } from './screens';
-import { chapter } from './chapters';
+import { CHAPTERS, chapter } from './chapters';
 import { fontsReady } from './fonts';
 
 export interface Btn { label: string; onClick: () => void; primary?: boolean }
@@ -17,6 +17,11 @@ export interface RCtx {
   tap(fn: (() => void) | null, hint?: string): void;
   /** Taps wait for at least this long, so quick tapping cannot run ahead of the text and the motion. */
   hold(ms: number): void;
+  /**
+   * This screen is told in snapshots, and now shows number i of `total`. Back then returns to the one before.
+   * Call it first thing in each snapshot, before its text and motion; never on a screen where a tap runs a simulation.
+   */
+  snap(i: number, total: number): void;
   after(ms: number, fn: () => void): void;
   wait(ms: number): Promise<void>;
   frame(fn: (now: number) => boolean | void): void;
@@ -41,11 +46,24 @@ const muteSvg = (m: boolean) => `${RING}<svg width="20" height="20" viewBox="0 0
   ? '<path d="M13 8l4 4M17 8l-4 4" fill="none" stroke-width="1.6" stroke-linecap="round"/>'
   : '<path d="M13 7c1.5 1.6 1.5 4.4 0 6M15.5 5c2.8 2.8 2.8 7.2 0 10" fill="none" stroke-width="1.6" stroke-linecap="round"/>'}</svg>`;
 
+// The published chapters, plus this one if it is not published yet (its title is then the page's own).
+function chapterMenu() {
+  const list = CHAPTERS.map(c => ({ n: c.n, title: c.title }));
+  if (!chapter(CH)) list.push({ n: CH, title: document.title.split(' · ').pop()! });
+  return list.sort((a, b) => a.n - b.n).map(c =>
+    `<a href="../${c.n}/"${c.n === CH ? ' aria-current="page"' : ''}><span class="mono">Chapter ${c.n}</span><b>${c.title}</b></a>`).join('')
+    + '<a class="all" href="../">All chapters</a>';
+}
+
 const app = document.getElementById('app')!;
 app.innerHTML = `
   <div class="viewport r-viewport">
     <div class="stage r-stage-frame">
       <div class="bar">
+        <div class="bar-ch">
+          <button class="ch-btn" aria-haspopup="true" aria-expanded="false" aria-controls="ch-menu">Chapter ${CH}<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <nav class="ch-menu" id="ch-menu" aria-label="Chapters" hidden>${chapterMenu()}</nav>
+        </div>
         <div class="bar-where" style="text-align:left"></div>
         <nav class="progress r-dots" aria-label="Progress"></nav>
         <div class="bar-tools">
@@ -69,7 +87,7 @@ app.innerHTML = `
       <button class="round wb-close" aria-label="Close the whiteboard (P)">${RING}<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     </div>
     <div class="wb-body">
-      <div class="shelf" aria-label="Kept formulae"><div class="shelf-head label">Formulae</div><div class="shelf-list"></div></div>
+      <div class="shelf" aria-label="Kept formulae"><div class="shelf-head label"><span>Formulae</span><select class="shelf-ch-pick" aria-label="Which chapter's formulae" hidden></select></div><div class="shelf-list"></div></div>
       <div class="wb-board"></div>
       <div class="keep-big" hidden></div>
     </div>
@@ -88,6 +106,26 @@ function fit() {
 }
 addEventListener('resize', fit);
 fit();
+
+// ---------- the chapter menu, in the top left corner ----------
+const chBtn = $<HTMLButtonElement>('.ch-btn'), chMenu = $('.ch-menu');
+function setMenu(open: boolean) {
+  chMenu.hidden = !open;
+  chBtn.setAttribute('aria-expanded', String(open));
+}
+chBtn.addEventListener('click', () => setMenu(chMenu.hidden));
+// A click elsewhere only closes the menu: it must not also count as a tap on the screen.
+addEventListener('click', e => {
+  if (chMenu.hidden || (e.target as HTMLElement).closest('.bar-ch')) return;
+  setMenu(false);
+  e.stopPropagation(); e.preventDefault();
+}, { capture: true });
+// Its keys stay its own: Enter follows a link instead of stepping the screen, Escape closes it.
+$('.bar-ch').addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !chMenu.hidden) { setMenu(false); chBtn.focus(); e.stopPropagation(); }
+  else if (e.key === 'Enter' || e.key === ' ') e.stopPropagation();
+});
+addEventListener('pageshow', () => setMenu(false));   // back from another chapter: closed
 
 // ---------- sound ----------
 addEventListener('pointerdown', () => sound.unlock(), { capture: true });
@@ -152,13 +190,17 @@ const UNSEEN = 'shelf-unseen';
 let unseen: string[] = [];
 try { unseen = JSON.parse(localStorage.getItem(UNSEEN) ?? '[]'); } catch { /* private mode */ }
 const saveUnseen = () => { try { localStorage.setItem(UNSEEN, JSON.stringify(unseen)); } catch { /* private mode */ } };
+let shelfCh = CH;
+const shelfPick = $<HTMLSelectElement>('.shelf-ch-pick');
+shelfPick.addEventListener('change', () => { shelfCh = Number(shelfPick.value); renderShelf(); shelfList.parentElement!.scrollTop = 0; });
 function renderShelf(fresh: string[] = []) {
-  const items = shelfFor(CH, done);
-  let lastCh = 0;
+  // One chapter at a time, this one by default; the selector appears once there is another to choose.
+  const all = shelfFor(CH, done), items = all.filter(k => k.ch === shelfCh);
+  const chs = [...new Set([...all.map(k => k.ch), ...(KEEPS.some(k => k.ch === CH) ? [CH] : [])])].sort((a, b) => a - b);
+  shelfPick.hidden = chs.length < 2;
+  shelfPick.innerHTML = chs.map(c => `<option value="${c}"${c === shelfCh ? ' selected' : ''}>Chapter ${c}</option>`).join('');
   shelfList.innerHTML = items.length ? items.map(k => {
-    const head = k.ch !== lastCh && (items[0].ch !== CH) ? `<div class="shelf-ch small muted">Chapter ${k.ch}</div>` : '';
-    lastCh = k.ch;
-    return `${head}<button class="keep${fresh.includes(k.id) ? ' fresh' : ''}" data-id="${k.id}"><span class="eq">${k.eq}</span><span class="small muted">${k.means}</span></button>`;
+    return `<button class="keep${fresh.includes(k.id) ? ' fresh' : ''}" data-id="${k.id}"><span class="eq">${k.eq}</span><span class="small muted">${k.means}</span></button>`;
   }).join('') : '<p class="small muted shelf-empty">The formulae you will need again collect here as you go.</p>';
 }
 shelfList.addEventListener('click', e => {
@@ -168,6 +210,7 @@ shelfList.addEventListener('click', e => {
   const title = CHAPTER_SCREENS[k.ch]?.[k.screen - 1]?.title ?? '';
   keepBig.innerHTML = `<div class="defn">
     <div class="eq big">${k.eq}</div><div>${k.means}</div><div class="more">${k.more}</div>
+    ${(k.extra ?? []).filter(x => !x.after || k.ch < CH || done.has(x.after - 1)).map(x => `<div class="extra"><div class="eq">${x.eq}</div><div class="small muted">${x.note}</div></div>`).join('')}
     <button class="btn-next keep-go" data-ch="${k.ch}" data-screen="${k.screen}">See it on “${title}” →</button></div>`;
   keepBig.hidden = false;
 });
@@ -246,7 +289,7 @@ function collect(src: HTMLElement) {
     const ids = keeps.map(k => k.id);
     unseen = [...new Set([...unseen, ...ids])];
     saveUnseen();
-    const land = () => { renderShelf(ids); if (wbOpen) { unseen = []; saveUnseen(); } pen.classList.remove('got'); void pen.offsetWidth; pen.classList.add('got'); };
+    const land = () => { shelfCh = CH; renderShelf(ids); if (wbOpen) { unseen = []; saveUnseen(); } pen.classList.remove('got'); void pen.offsetWidth; pen.classList.add('got'); };
     const flies = !!marked && keeps.some(k => k.from === m!.id);
     const wait = marked && !reduced ? 1400 : 0;
     setTimeout(() => {
@@ -289,7 +332,7 @@ function setWhiteboard(open: boolean) {
   wb.setAttribute('aria-hidden', String(!open));
   pen.setAttribute('aria-pressed', String(open));
   keepBig.hidden = true;
-  if (open) { renderShelf(unseen); unseen = []; saveUnseen(); void openBoard(); }
+  if (open) { shelfCh = CH; renderShelf(unseen); unseen = []; saveUnseen(); void openBoard(); }
   else void closeBoard();
 }
 pen.addEventListener('click', () => setWhiteboard(!wbOpen));
@@ -323,13 +366,30 @@ const OUT_MS = 170, IN_MS = 320;
 // Each tap gets at least TAP_MS before the next one counts, and the buttons wait for a screen change to end.
 const TAP_MS = 650;
 let nav = 0, quietUntil = 0, movingUntil = 0;
+// Going back a snapshot builds the screen again and taps it forward, all before the next paint: timers and
+// frames run at once on a clock of their own, without motion or sound, so it lands on the finished picture.
+let snap = 0, snaps = 1;
+interface Replay { clock: number; queue: { t: number; run: () => void }[] }
+let replay: Replay | null = null;
+const silent = new Proxy(sound, { get: () => () => undefined }) as typeof sound;
+const later = (r: Replay, ms: number, run: () => void) => { r.queue.push({ t: r.clock + ms, run }); };
+async function settle(r: Replay) {
+  for (let quiet = 0, n = 0; quiet < 4 && n < 20000; n++) {
+    r.queue.sort((a, b) => a.t - b.t);          // stable: equal times keep their order
+    const e = r.queue.shift();
+    if (e) { r.clock = Math.max(r.clock, e.t); e.run(); quiet = 0; } else quiet++;
+    await null;                                  // let a screen that awaits its own waits go on
+  }
+}
 const hold = (ms: number) => { quietUntil = Math.max(quietUntil, performance.now() + ms); };
-function go(i: number) {
+/** Show screen i from its start, or already at snapshot `to` if it has them (Infinity: its last). */
+function go(i: number, to = -1) {
   const token = ++nav;
-  const dir = i >= at ? 1 : -1, first = !host.firstElementChild;
+  const dir = i >= at ? 1 : -1, first = !host.firstElementChild, same = i === at && !first;
   cleanups.forEach(f => f());
   cleanups = [];
   tapFn = null;
+  snap = 0; snaps = 1; replay = null;
   current = {};          // the old screen's timers and frames stop now
   viewport.classList.remove('tappable');
   at = Math.max(0, Math.min(SCREENS.length - 1, i));
@@ -341,12 +401,12 @@ function go(i: number) {
   next.classList.add('waiting');
   next.textContent = at < SCREENS.length - 1 ? 'Next →' : NEXT_CH ? `Chapter ${NEXT_CH.n} →` : 'All chapters';
   back.hidden = at === 0;
-  $('.bar-where').innerHTML = `Chapter ${CH} · <span class="muted">${SCREENS[at].title}</span>`;
+  $('.bar-where').innerHTML = `<span class="muted">${SCREENS[at].title}</span>`;
   dots.innerHTML = SCREENS.map((s, j) =>
     `<button class="anchor${j < at ? ' done' : ''}${j === at ? ' now' : ''}" title="${s.title}" data-j="${j}" aria-label="${s.title}"${j === at ? ' aria-current="step"' : ''}><i></i></button>`).join('');
 
   const olds = Array.from(host.querySelectorAll<HTMLElement>(':scope > .content'));
-  const out = first || reduced || !olds.length ? 0 : OUT_MS;
+  const out = first || same || reduced || !olds.length ? 0 : OUT_MS;
   for (const old of olds) {
     old.style.pointerEvents = 'none';
     if (!out) continue;
@@ -358,7 +418,7 @@ function go(i: number) {
   }
   movingUntil = performance.now() + (first || reduced ? 0 : out + IN_MS);
   if (!first && !reduced) hold(out + IN_MS);
-  const build = () => {
+  const build = async () => {
     if (token !== nav) return;
     host.querySelectorAll(':scope > .content').forEach(o => o.remove());
     const el = document.createElement('div');
@@ -393,29 +453,52 @@ function go(i: number) {
           mid.append(h);
         }
       },
-      hold: ms => { if (live()) hold(ms); },
-      after: (ms, fn) => { const t = setTimeout(() => live() && fn(), ms); cleanups.push(() => clearTimeout(t)); },
-      wait: ms => new Promise(res => { const t = setTimeout(() => live() && res(), ms); cleanups.push(() => clearTimeout(t)); }),
+      hold: ms => { if (live() && !replay) hold(ms); },
+      snap: (n, total) => {
+        if (!live()) return;
+        snap = n; snaps = total;
+        back.hidden = at === 0 && snap === 0;
+        if (n === 0 && to >= 0) { replay = { clock: 0, queue: [] }; el.classList.add('replaying'); }
+      },
+      after: (ms, fn) => { if (replay) return later(replay, ms, () => { if (live()) fn(); }); const t = setTimeout(() => live() && fn(), ms); cleanups.push(() => clearTimeout(t)); },
+      wait: ms => new Promise(res => { if (replay) return later(replay, ms, () => { if (live()) res(); }); const t = setTimeout(() => live() && res(), ms); cleanups.push(() => clearTimeout(t)); }),
       frame: fn => {
         let id = 0;
         const loop = (now: number) => { if (!live()) return; if (fn(now) === false) return; id = requestAnimationFrame(loop); };
-        id = requestAnimationFrame(loop);
+        // An endless frame gets a few turns in a replay, then goes on for real.
+        const turn = (r: Replay, n: number) => later(r, 16, () => {
+          if (!live() || fn(performance.now() + r.clock) === false) return;
+          if (n < 3) turn(r, n + 1); else id = requestAnimationFrame(loop);
+        });
+        if (replay) turn(replay, 0); else id = requestAnimationFrame(loop);
         cleanups.push(() => cancelAnimationFrame(id));
       },
       onLeave: fn => cleanups.push(fn),
       alive: live,
-      sound,
-      reduced,
+      get sound() { return replay ? silent : sound; },
+      get reduced() { return reduced || !!replay; },
     };
     SCREENS[at].run(ctx);
+    const r = replay as Replay | null;
+    if (r) {
+      await settle(r);
+      for (let was = -1; live() && tapFn && snap < Math.min(to, snaps - 1) && snap !== was;) { was = snap; tapFn(); await settle(r); }
+      if (!live()) return;
+      replay = null;
+      void el.offsetHeight;      // take the finished state in one go, then let transitions work again
+      el.classList.remove('replaying');
+    }
     markKept(el);
     if (done.has(at)) showNext();
-    if (!first && !reduced) {
+    if (same && !reduced) {
+      // The picture stays put; only the words fade in.
+      el.querySelectorAll('.say, .stagecard').forEach(e => e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: IN_MS, easing: 'ease-out' }));
+    } else if (!first && !reduced) {
       el.animate([{ opacity: 0, transform: `translateX(${dir * 20}px)` }, { opacity: 1, transform: 'none' }],
         { duration: IN_MS, easing: 'cubic-bezier(0.22, 0.7, 0.25, 1)' });
     }
   };
-  if (out) setTimeout(build, out); else build();
+  if (out) setTimeout(() => void build(), out); else void build();
 }
 
 function tapped() {
@@ -425,8 +508,14 @@ function tapped() {
   tapFn();
 }
 // Anywhere means anywhere: the bar, the footer with its hint, and the margins around the frame too.
+// A drag is not a tap, wherever it ends: a slider let go beside its track still sends a click to the screen.
+let press: { x: number; y: number; control: boolean } | null = null;
+const CONTROL = 'button, a, input, .c2-s';
+viewport.addEventListener('pointerdown', e => { press = { x: e.clientX, y: e.clientY, control: !!(e.target as HTMLElement).closest(CONTROL) }; }, { capture: true });
 viewport.addEventListener('click', e => {
-  if ((e.target as HTMLElement).closest('button, a, input')) return;
+  const p = press;
+  press = null;
+  if ((e.target as HTMLElement).closest(CONTROL) || (p && (p.control || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 10))) return;
   tapped();
 });
 
@@ -435,7 +524,11 @@ next.addEventListener('click', () => {
   if (at < SCREENS.length - 1) return go(at + 1);
   location.href = NEXT_CH ? `../${NEXT_CH.n}/` : '../';
 });
-back.addEventListener('click', () => { if (performance.now() >= movingUntil) go(at - 1); });
+// Back: the snapshot before, or from a screen's first one, the end of the screen before (its start, if not finished yet).
+back.addEventListener('click', () => {
+  if (performance.now() < movingUntil) return;
+  if (snap > 0) go(at, snap - 1); else if (at > 0) go(at - 1, done.has(at - 1) ? Infinity : -1);
+});
 dots.addEventListener('click', e => {
   const b = (e.target as HTMLElement).closest<HTMLElement>('[data-j]');
   if (b) go(Number(b.dataset.j));
@@ -448,8 +541,8 @@ addEventListener('keydown', e => {
     if (e.key === 'Escape' && !e.defaultPrevented) setWhiteboard(false);
     return;
   }
-  if (e.key === 'ArrowRight') { if (at < SCREENS.length - 1 && !next.classList.contains('waiting')) next.click(); }
-  else if (e.key === 'ArrowLeft' && at > 0) back.click();
+  if (e.key === 'ArrowRight') { if (snap < snaps - 1) tapped(); else if (at < SCREENS.length - 1 && !next.classList.contains('waiting')) next.click(); }
+  else if (e.key === 'ArrowLeft' && !back.hidden) back.click();
   else if (e.key === 'p' || e.key === 'P') setWhiteboard(!wbOpen);
   else if (e.key === 'Escape' && wbOpen) setWhiteboard(false);
   else if ((e.key === ' ' || e.key === 'Enter') && tapFn && !(e.target instanceof HTMLButtonElement)) { e.preventDefault(); tapped(); }

@@ -8,8 +8,8 @@ import { N } from './scene';
 import paths from './assets/noise/paths.json';
 
 const show = (ctx: RCtx, sel: string) => ctx.el.querySelector(sel)?.classList.remove('hide');
-const OU = `dX = −2X ds + dW`;
-const FP = `∂p/∂s = ∂/∂x (2x p) + ½ ∂²p/∂x²`;
+const OU = `dX = −2X dt + dW`;
+const FP = `∂p/∂t = ∂/∂x (2x p) + ½ ∂²p/∂x²`;
 
 /** Standard normal, Box–Muller. */
 const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
@@ -356,7 +356,7 @@ const Z2: RScreen = {
 };
 
 // ---------- 3 · more and more balls ----------
-// Position x = (k − N/2)/√N and time s = t/N, so the picture keeps its size as N grows. The two clumps
+// Position x = (k − N/2)/√N and time t = s/N, so the picture keeps its size as N grows. The two clumps
 // of screen 2 (10 and 40 of 50 balls, spread by 1 ball) sit at x = ±15/√50 with spread 1/√50.
 export const CLUMP = 15 / Math.sqrt(50), CLUMP_SD = 1 / Math.sqrt(50);
 /** The limiting density at time s, from the two clumps. */
@@ -438,7 +438,7 @@ const Z3: RScreen = {
           </div>
         </div>
         <p class="caption say fade"></p>
-        <p class="small muted gen-note lim-note fade hide">X: balls from the middle, in units of √N. s: time, in units of N steps. Both equations are derived later in the walk.</p>
+        <p class="small muted gen-note lim-note fade hide">X: balls from the middle, in units of √N. t: time, in units of N steps. Both equations are derived later in the walk.</p>
       </div>`);
     const q = <T extends Element>(s: string) => ctx.el.querySelector<T>(s)!;
     const sayEl = q<HTMLElement>('.say'), slider = q<HTMLInputElement>('.gen-slider'), nEl = q('.lim-n');
@@ -563,9 +563,9 @@ const Z4: RScreen = {
     ctx.el.innerHTML = tpl('The walk goes from discrete to continuous, one change at a time.', `
       <div class="col center z4 ch0">
         <div class="road">
-          ${stop(0, 'One pick at every step', false, false, `π${sub('t+1')} = π${sub('t')} P`, 'a matrix product')}
+          ${stop(0, 'One pick at every step', false, false, `π${sub('s+1')} = π${sub('s')} P`, 'a matrix product')}
           ${arrow(1)}
-          ${stop(1, 'Picks at random times', true, false, 'dπ/ds = π Q', 'an ordinary differential equation')}
+          ${stop(1, 'Picks at random times', true, false, 'dπ/dt = π Q', 'an ordinary differential equation')}
           ${arrow(2)}
           ${stop(2, 'More and more balls', true, true, FP, 'a partial differential equation')}
         </div>
@@ -573,11 +573,13 @@ const Z4: RScreen = {
         <img class="road-end fade hide" src="${LAKESIDE}" alt="The generated lakeside from the first screen">
       </div>`);
     const sayEl = ctx.el.querySelector<HTMLElement>('.say')!;
+    ctx.snap(0, 4);
     show(ctx, '[data-i="0"]');
     say(ctx, sayEl, 'Chapter 1 starts here: steps you can count, and balls you can count.');
     let n = 0;
     ctx.tap(() => {
       n++;
+      ctx.snap(n, 4);
       ctx.hold(1200);      // each stage gets time to arrive
       if (n <= 2) {
         show(ctx, `[data-a="${n}"]`);

@@ -6,6 +6,7 @@ import { R5, R6, R7, R8, R9 } from './screens2';
 import { R10, R11, R12, R13 } from './screens3';
 import { R14, R15, R16 } from './screens4';
 import { CHAPTER0 } from './screens0';
+import { CHAPTER2 } from './screens5';
 import { Scene, fresh, leftCount, stepWorld, N, type World } from './scene';
 
 // The balls carry from screen to screen: the steps you take on one are still there on the next.
@@ -370,4 +371,5 @@ const R4: RScreen = {
 export const CHAPTER_SCREENS: Record<number, RScreen[]> = {
   0: CHAPTER0,
   1: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R15, R16],
+  2: CHAPTER2,
 };

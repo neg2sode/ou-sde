@@ -1,5 +1,5 @@
-// From one run to a distribution: K_t as a random variable, its distribution at a fixed step,
-// the chances named π_t(k) = P(K_t = k) and listed in order of k, how that row changes in one step, and the table P.
+// From one run to a distribution: K_s as a random variable, its distribution at a fixed step,
+// the chances named π_s(k) = P(K_s = k) and listed in order of k, how that row changes in one step, and the table P.
 // Every new symbol arrives in a definition card the first time it is used.
 import type { RScreen, RCtx } from './walk';
 import { N } from './scene';
@@ -11,15 +11,15 @@ const svgEl = (tag: string, attrs: Record<string, string | number>) => {
   for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
   return e;
 };
-const Kt = `K${sub('t')}`;
-const pit = (s = 't') => `π${sub(s)}`;
+const Kt = `K${sub('s')}`;
+const pit = (s = 's') => `π${sub(s)}`;
 
 /** A definition card: the new symbol big, what it means beneath. Hidden until shown. */
 const card = (cls: string, sym: string, means: string, note = '') =>
   `<div class="defn fade hide ${cls}"><div class="eq big">${sym}</div><div>${means}</div>${note ? `<div class="small muted">${note}</div>` : ''}</div>`;
 const show = (ctx: RCtx, sel: string) => ctx.el.querySelector(sel)?.classList.remove('hide');
 
-// ---------- 5 · the count at step t is a random variable ----------
+// ---------- 5 · the count at step s is a random variable ----------
 export const R5: RScreen = {
   title: 'A random variable',
   run(ctx) {
@@ -30,7 +30,7 @@ export const R5: RScreen = {
         <div class="raised chart-card"><svg width="720" height="430" viewBox="0 0 720 430" class="chart">${c.svg}<g class="paths"></g></svg></div>
         <div class="col side text-col">
           <p class="say fade"></p>
-          ${card('kt', Kt, 'the number on the left after t steps', `K${sub(0)} = 0 in every run. After that, each run gives its own value.`)}
+          ${card('kt', Kt, 'the number on the left after s steps', `K${sub(0)} = 0 in every run. After that, each run gives its own value.`)}
           <p class="say2 fade hide"></p>
         </div>
       </div>`);
@@ -55,14 +55,14 @@ export const R5: RScreen = {
         line.setAttribute('points', pts(ks, m));
         if (m >= ks.length) { finishCurrent?.(); return false; }
       });
-      if (runs === 3) say(ctx, sayEl, 'Same start, same rule, a different path each time. Before a run, no one can say where the count will be after t steps.');
+      if (runs === 3) say(ctx, sayEl, 'Same start, same rule, a different path each time. Before a run, no one can say where the count will be after s steps.');
       if (runs === 5) reveal();
     }
 
     function reveal() {
       const ylab = ctx.el.querySelector('.ylab')!;
       ylab.classList.add('hide-t');
-      ctx.after(400, () => { ylab.innerHTML = svgSub('K', 't'); ylab.classList.remove('hide-t'); });
+      ctx.after(400, () => { ylab.innerHTML = svgSub('K', 's'); ylab.classList.remove('hide-t'); });
       say(ctx, sayEl, 'A quantity whose value is left to chance is a <b>random variable</b>. Call this one:');
       ctx.after(900, () => show(ctx, '.kt'));
       ctx.after(2200, () => {
@@ -78,7 +78,7 @@ export const R5: RScreen = {
   },
 };
 
-// ---------- 6 · fix the step: K_t has a distribution ----------
+// ---------- 6 · fix the step: K_s has a distribution ----------
 export const R6: RScreen = {
   title: 'Its distribution',
   run(ctx) {
@@ -94,7 +94,7 @@ export const R6: RScreen = {
     const exact = dists(STEPS);
 
     const W = 960, H = 370, HX = 700, HW = 230;
-    const c = kChart({ W: HX - 30, H, PL: 56, PR: 10, PT: 30, PB: 44, nMax: STEPS, yLabel: svgSub('K', 't') });
+    const c = kChart({ W: HX - 30, H, PL: 56, PR: 10, PT: 30, PB: 44, nMax: STEPS, yLabel: svgSub('K', 's') });
     ctx.el.innerHTML = tpl('Fix a step, and look across many runs.', `
       <div class="col center">
         <div class="raised chart-card"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" class="chart dist-chart">
@@ -110,7 +110,7 @@ export const R6: RScreen = {
         </svg></div>
         <div class="under">
           <p class="say fade"></p>
-          ${card('pk', `P(${Kt} = k)`, `the chance that, at step t, the count is k`)}
+          ${card('pk', `P(${Kt} = k)`, `the chance that, at step s, the count is k`)}
         </div>
         <p class="small muted aside fade hide" style="margin:0">The gaps: each step moves the count by one, so after an even number of steps it is even, and after an odd number, odd.</p>
       </div>`);
@@ -131,7 +131,7 @@ export const R6: RScreen = {
     function draw() {
       const x = c.X(t);
       slice.setAttribute('x1', String(x)); slice.setAttribute('x2', String(x));
-      sliceLbl.setAttribute('x', String(x)); sliceLbl.textContent = `t = ${t}`;
+      sliceLbl.setAttribute('x', String(x)); sliceLbl.textContent = `s = ${t}`;
       shown.forEach((ks, i) => { dots[i].setAttribute('cx', String(x)); dots[i].setAttribute('cy', String(c.Y(ks[t]))); });
       const freq = Array.from(counts[t], v => v / RUNS);
       const mx = Math.max(...freq, ...exact[t]);
@@ -158,14 +158,14 @@ export const R6: RScreen = {
     svg.addEventListener('pointerup', () => { dragging = false; });
     ctx.tap(() => {}, 'Drag across the runs to choose the step');
 
-    say(ctx, sayEl, `Stop every run at the same step t. ${Kt} lands on some counts far more often than others.`);
+    say(ctx, sayEl, `Stop every run at the same step s. ${Kt} lands on some counts far more often than others.`);
     let named = false;
     function name() {
       if (named) return;
       named = true;
       const lbl = svg.querySelector('.hist-lbl')!;
       lbl.classList.add('hide-t');
-      ctx.after(400, () => { lbl.innerHTML = `P(${svgSub('K', 't')} = k)`; lbl.classList.remove('hide-t'); });
+      ctx.after(400, () => { lbl.innerHTML = `P(${svgSub('K', 's')} = k)`; lbl.classList.remove('hide-t'); });
       say(ctx, sayEl, `Those chances, one for each count k, make up the <b>distribution</b> of ${Kt}.`);
       ctx.after(700, () => show(ctx, '.pk'));
       ctx.after(3600, () => {
@@ -185,7 +185,7 @@ function rowOf(name: string, entry: (k: number) => string, on: (k: number) => bo
   return `<span class="name">${name} =</span><span class="paren">(</span>${Array.from({ length: ROW_SHOW + 1 }, (_, k) => ent(k)).join('')}<span class="comma">…</span>${ent(N)}<span class="paren">)</span>`;
 }
 
-// ---------- 7 · the chances, named: π_t(k) = P(K_t = k), listed in order of k ----------
+// ---------- 7 · the chances, named: π_s(k) = P(K_s = k), listed in order of k ----------
 export const R7: RScreen = {
   title: 'A name for the chances',
   run(ctx) {
@@ -200,7 +200,7 @@ export const R7: RScreen = {
           <line class="ax" x1="${PL}" x2="${W - 10}" y1="${H - PB}" y2="${H - PB}"/>
           <line class="ax" x1="${PL}" x2="${PL}" y1="${top - 6}" y2="${H - PB}"/>
           ${yTicks}
-          <text class="tk ylab" x="${PL}" y="${top - 16}" text-anchor="middle">P(${svgSub('K', 't')} = k)</text>
+          <text class="tk ylab" x="${PL}" y="${top - 16}" text-anchor="middle">P(${svgSub('K', 's')} = k)</text>
           ${Array.from({ length: N + 1 }, (_, k) => `<rect class="vbar" x="${PL + k * bw + bw * 0.15}" width="${bw * 0.7}" y="${H - PB}" height="0"/>`).join('')}
           ${[0, 10, 20, 30, 40, 50].map(k => `<text class="tk" x="${PL + (k + 0.5) * bw}" y="${H - 8}" text-anchor="middle">${k}</text>`).join('')}
           <text class="tk" x="${PL - 6}" y="${H - 8}" text-anchor="end">k</text>
@@ -211,7 +211,7 @@ export const R7: RScreen = {
           <div class="rowvec num mono"></div>
         </div>
         <div class="cards">
-          ${mark('law', card('entry', `${pit()}(k) = P(${Kt} = k)`, `the chance that, at step t, the count is k`))}
+          ${mark('law', card('entry', `${pit()}(k) = P(${Kt} = k)`, `the chance that, at step s, the count is k`))}
           <div class="defn fade hide law minor"><div class="eq">${pit()} = Law(${Kt})</div><div class="small muted">the distribution of ${Kt}: all 51 chances, as one row vector</div></div>
         </div>
         <p class="caption say fade"></p>
@@ -223,12 +223,12 @@ export const R7: RScreen = {
     function draw() {
       const p = all[t];
       rects.forEach((r, k) => { r.setAttribute('y', String(H - PB - bh * p[k])); r.setAttribute('height', String(bh * p[k])); });
-      ctx.el.querySelector('.tlbl')!.textContent = `t = ${t}`;
+      ctx.el.querySelector('.tlbl')!.textContent = `s = ${t}`;
       row.innerHTML = rowOf(pit(String(t)), k => fmtP(p[k]), k => p[k] > 0);
     }
     draw();
 
-    // Why first: to handle the chances together, line them up. Then what: π_t, and its entries.
+    // Why first: to handle the chances together, line them up. Then what: π_s, and its entries.
     say(ctx, sayEl, `Each bar is one chance, P(${Kt} = k). We will use these a lot, so write ${pit()}(k) for short.`);
     ctx.after(1200, () => show(ctx, '.entry'));
     ctx.after(3400, () => { say(ctx, sayEl, `To work with all 51 at once, line them up in order of k, from 0 to 50, as a row vector ${pit()}. Here it is at step ${t}, entry under entry.`); show(ctx, '.rowpair'); });
@@ -264,13 +264,13 @@ export const R8: RScreen = {
           ${Array.from({ length: KMAX + 1 }, (_, k) => `<text class="tk" x="${PL + (k + 0.5) * cw}" y="${H - 8}" text-anchor="middle">${k}</text>`).join('')}
           <line class="ax" x1="${PL}" x2="${PL}" y1="${top - 6}" y2="${H - PB}"/>
           ${[0, 0.5, 1].map(v => `<line class="ax" x1="${PL - 4}" x2="${PL}" y1="${yOf(v)}" y2="${yOf(v)}"/><text class="tk" x="${PL - 8}" y="${yOf(v) + 4}" text-anchor="end">${v === 0.5 ? '.5' : fmtP(v)}</text>`).join('')}
-          <text class="tk ylab" x="${PL}" y="${top - 16}" text-anchor="middle">P(${svgSub('K', 't')} = k) = ${svgSub('π', 't')}(k)</text>
+          <text class="tk ylab" x="${PL}" y="${top - 16}" text-anchor="middle">P(${svgSub('K', 's')} = k) = ${svgSub('π', 's')}(k)</text>
           <text class="tk tlbl" x="${W - 10}" y="${top - 16}" text-anchor="end"></text>
           <g class="bars"></g>
         </svg>
         <p class="caption say fade" style="max-width:980px"></p>
         <div class="formula fade hide step-rule">
-          <div class="eq big">${pit('t+1')}(k) = <span class="term"><i class="sw up"></i><span>${pit()}(k − 1) · (N − k + 1)/N</span></span> + <span class="term"><i class="sw dn"></i><span>${pit()}(k + 1) · (k + 1)/N</span></span></div>
+          <div class="eq big">${pit('s+1')}(k) = <span class="term"><i class="sw up"></i><span>${pit()}(k − 1) · (N − k + 1)/N</span></span> + <span class="term"><i class="sw dn"></i><span>${pit()}(k + 1) · (k + 1)/N</span></span></div>
           <div class="small muted legend"><span><i class="sw up"></i>runs coming up from k − 1</span><span><i class="sw dn"></i>runs coming down from k + 1</span></div>
         </div>
       </div>`);
@@ -281,7 +281,7 @@ export const R8: RScreen = {
     function plain() {
       g.replaceChildren();
       for (let k = 0; k <= KMAX; k++) if (p[k] > 1e-9) g.append(svgEl('rect', { class: 'vbar', x: xOf(k), width: bw, y: yOf(p[k]), height: bh * p[k] }));
-      ctx.el.querySelector('.tlbl')!.textContent = `t = ${t}`;
+      ctx.el.querySelector('.tlbl')!.textContent = `s = ${t}`;
     }
     plain();
     say(ctx, sayEl, `Bar k is ${pit()}(k) = P(${Kt} = k), the share of runs at count k. Those runs take their next step by the same odds as a single ball: <b>(N − k)/N of them move up one, k/N move down one.</b>`);
@@ -409,9 +409,10 @@ export const R9: RScreen = {
     const setCard = (html: string) => say(ctx, slot, html);
     const open = (h: string) => h.replace('fade hide', '');
 
+    ctx.snap(0, 5);
     // Why: the update is a weighted sum with weights that never change. That is what a matrix does.
     slot.innerHTML = `<div class="defn"><div class="small muted">the update, from the last screen</div>
-      <div class="eq recap">${pit('t+1')}(k) = ${pit()}(k − 1) · <b>(N − k + 1)/N</b> + ${pit()}(k + 1) · <b>(k + 1)/N</b></div>
+      <div class="eq recap">${pit('s+1')}(k) = ${pit()}(k − 1) · <b>(N − k + 1)/N</b> + ${pit()}(k + 1) · <b>(k + 1)/N</b></div>
       <div class="small muted">old entries × fixed weights, added up</div></div>`;
     say(ctx, sayEl, `Every new entry is a <b>weighted sum of old entries</b>, and the weights are the same at every step. Multiplying a row vector by a fixed matrix does exactly that. So we model each step as one.`);
 
@@ -437,6 +438,7 @@ export const R9: RScreen = {
     async function advance() {
       if (busy) return;
       busy = true;
+      ctx.snap(stage + 1, 5);
       if (stage === 0) {
         say(ctx, sayEl, 'Build the matrix one row at a time. Row k says where a run at k goes in one step: two places get a chance, every other place gets 0.');
         show(ctx, '.ptable');
@@ -448,7 +450,7 @@ export const R9: RScreen = {
         ctx.el.querySelector('.ptable td.ex')?.classList.add('lit');
         setCard(open(card('', `${Pkj('k', 'j')} = P(k → j)`, 'the entry of the matrix P in row k, column j: the chance that one step takes the count from k to j', `for example ${Pkj(4, 5)} = P(4 → 5) = 46/50, and ${Pkj(0, 5)} = P(0 → 5) = 0`)));
       } else if (stage === 2) {
-        // Check one entry of π_t P against the rule from the last screen.
+        // Check one entry of π_s P against the rule from the last screen.
         const a = p[J - 1], b = p[J + 1], w1 = P(J - 1, J), w2 = P(J + 1, J);
         svg.querySelector('.example')!.classList.add('hide');
         ctx.el.querySelector('.ptable td.ex')?.classList.remove('lit');
@@ -458,14 +460,14 @@ export const R9: RScreen = {
           <div class="eq">(${pit()}P)(${J}) = ${pit()}(0)${Pkj(0, J)} + ${pit()}(1)${Pkj(1, J)} + … + ${pit()}(50)${Pkj('50,', J)}</div>
           <div class="eq">= ${pit()}(${J - 1})${Pkj(J - 1, J)} + ${pit()}(${J + 1})${Pkj(J + 1, J)} <span class="muted small">every other term is 0</span></div>
           <div class="eq">= ${pit()}(${J - 1})·${N - J + 1}/${N} + ${pit()}(${J + 1})·${J + 1}/${N}</div>
-          <div class="small muted">That is the rule from the last screen at k = ${J}: runs coming up from ${J - 1}, plus runs coming down from ${J + 1}. With t = ${t}: ${fmtP(a)}·${N - J + 1}/${N} + ${fmtP(b)}·${J + 1}/${N} = ${fmtP(a * w1 + b * w2)}.</div>
+          <div class="small muted">That is the rule from the last screen at k = ${J}: runs coming up from ${J - 1}, plus runs coming down from ${J + 1}. With s = ${t}: ${fmtP(a)}·${N - J + 1}/${N} + ${fmtP(b)}·${J + 1}/${N} = ${fmtP(a * w1 + b * w2)}.</div>
         </div>`);
         ctx.el.querySelectorAll('.ptable td.col').forEach(td => td.classList.add('lit'));
       } else if (stage === 3) {
         say(ctx, sayEl, 'The same works for every j at once. So one step forward in time is one multiplication:');
         ctx.el.querySelectorAll('.ptable td.col').forEach(td => td.classList.remove('lit'));
         svg.querySelector('.check')!.classList.add('hide');
-        setCard(mark('step', open(card('', `${pit('t+1')} = ${pit()} P`, 'one step later = now × P', `entry by entry: ${pit('t+1')}(j) = Σ${sub('k')} ${pit()}(k) ${Pkj('k', 'j')}`))));
+        setCard(mark('step', open(card('', `${pit('s+1')} = ${pit()} P`, 'one step later = now × P', `entry by entry: ${pit('s+1')}(j) = Σ${sub('k')} ${pit()}(k) ${Pkj('k', 'j')}`))));
         ctx.nextPrimary(true);
         busy = false;
         ctx.tap(() => void timeStep(), 'Tap anywhere to step forward in time');
