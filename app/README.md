@@ -5,7 +5,7 @@ An interactive walk, built screen by screen. Vite + TypeScript, no framework.
 ```sh
 npm install
 npm run dev        # http://localhost:5173
-npm test           # the numbers the screens show, against the exact π_s = π₀Pˢ
+npm test           # the numbers the screens show, against exact computation
 npm run build      # static site in dist/
 ```
 
@@ -20,7 +20,7 @@ Each chapter has its own page, so chapters can be shared one at a time:
 - `…/1/#7` opens screen 7. The address follows the reader, so a reload keeps the place and any screen can be linked.
 - The last screen's button goes to the next chapter if it's published, otherwise back to the contents.
 
-To publish a new chapter: add its screens to `CHAPTER_SCREENS` in `src/screens.ts`, its title to `src/chapters.ts`, and a page `app/<n>/index.html` (copy `app/1/index.html`, change `data-chapter` and the title). The build picks up every numbered folder.
+To publish a new chapter: add its screens to `CHAPTER_SCREENS` in `src/screens.ts`, its title to `src/chapters.ts`, and a page `app/<n>/index.html` (copy `app/1/index.html`, change `data-chapter` and the title). Until it is in `chapters.ts` the page works but nothing links to it. The build picks up every numbered folder.
 
 ## Layout
 
@@ -31,9 +31,10 @@ src/
   contents.ts      the contents page: a card per chapter
   chapters.ts      chapter titles and summaries (no screens)
   main.ts          a chapter page's boot: a phone-sized screen gets one card asking for a desktop or an iPad; otherwise it loads walk.ts
-  walk.ts          the frame: 1280 × 800 scaled with CSS zoom, progress, sound, whiteboard drawer, Back/Next, tap anywhere
+  walk.ts          the frame: 1280 × 800 scaled with CSS zoom, chapter menu, progress, sound, whiteboard drawer, Back/Next, snapshots, tap anywhere
+  shelf.ts         the formula shelf beside the whiteboard: what is kept (KEEPS), what is highlighted (MARKS), and on which screen
   scene.ts         the balls and the line; the world that carries from screen to screen
-  ui.ts            the exact maths (π_s, P, one step), the page template, small helpers
+  ui.ts            the exact maths (π_s, P, one step; slots, Poisson, Q, π_t), the page template, small helpers
   screens0.ts      Chapter 0: image generation, fifty balls rewound, more and more balls, discrete to continuous
   assets/noise/    Chapter 0's recorded runs: one sheet of 51 states per picture, and one pixel's path (paths.json)
   screens.ts       1–4: the model, one step, the pick is chance, let it run; CHAPTER_SCREENS
@@ -49,7 +50,7 @@ src/
   styles.css       palette tokens and shared pieces
   rewrite.css      the screens' own styles
   sound.ts         WebAudio ticks; mute is remembered
-test/              the claims on screen, checked exactly
+test/              the claims on screen, checked exactly: model (Chapter 1), chapter2, generate, rewind and zoom (Chapter 0), shelf
 vendor/ink-board/  the owner's ink module (MIT), used by the whiteboard
 legacy/            the original walk, kept as reference only (see legacy/README.md)
 ```
@@ -60,4 +61,4 @@ A screen told in snapshots calls `ctx.snap(i, total)` first thing in each one (`
 
 ## Private notes
 
-`private/`, `handoff/` and `ink-board/` at the project root are gitignored. `private/` holds the owner's private docs: `DARK-MODE.md` (rules every page follows for light and dark) and `DESIGN-NOTES.md` (the guidelines the narrative follows). New private documents go there too.
+`private/`, `handoff/` and `ink-board/` at the project root are gitignored. `private/` holds the owner's private docs: `DARK-MODE.md` (rules every page follows for light and dark) and `DESIGN-NOTES.md` (the guidelines the narrative follows). `checks/` has two browser checks, for going back and for dragging. New private documents go there too.

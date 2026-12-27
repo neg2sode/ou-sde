@@ -506,9 +506,6 @@ body.contents-page { overflow: auto; -webkit-user-select: text; user-select: tex
 .c2-tan { stroke: var(--secondary-text); stroke-width: 1.5; stroke-dasharray: 5 4; }
 .c2-seg { stroke: var(--text); stroke-width: 4; stroke-linecap: round; }
 .chart .c2-slope { fill: var(--text); font-size: 14px; }
-.c2-small { display: block; }
-.c2-small .sym, .c2-small .op { font-size: 16px; line-height: 28px; }
-.c2-small .parts { gap: 9px; }
 .c2-io { display: grid; grid-template-columns: 34px 1fr 52px; gap: 6px 12px; align-items: center; font-size: 15px; padding: 0 44px; }
 .c2-io i { display: block; height: 14px; }
 .c2-io u { display: block; height: 14px; border-radius: 3px; background: var(--text); }
@@ -564,11 +561,6 @@ body.contents-page { overflow: auto; -webkit-user-select: text; user-select: tex
 .c2-qrow sub { line-height: 0; }
 /* screens 7, 10–12 of chapter 2 */
 .c2-ind { padding-left: 116px; }
-.c2-twin th { font: 600 14px var(--font-body); text-align: left; padding: 0 28px 8px 0; }
-.c2-twin td:nth-child(n) { font-size: 20px; padding: 9px 28px 9px 0; font-weight: 400 !important; color: var(--text) !important; font-family: var(--font-maths) !important; }
-.c2-twin td:nth-child(1) { font: 400 14px var(--font-body) !important; }
-.c2-twin tr.last td:nth-child(n+2) { font-size: 26px; font-weight: 700 !important; }
-.c2-twin sup { line-height: 0; }
 .c2-stack { gap: 10px; }
 .c2-over { display: grid; }
 .c2-over > * { grid-area: 1 / 1; }
@@ -583,7 +575,7 @@ body.contents-page { overflow: auto; -webkit-user-select: text; user-select: tex
 .chart .curve.c2-meanc { stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
 .chart .curve.c2-meanc.go { opacity: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 2.2s ease 0.5s; }
 @media (prefers-reduced-motion: reduce) { .chart .curve.c2-meanc.go { transition: none; } }
-.c2-nw, .c2-series { white-space: nowrap; }
+.c2-series { white-space: nowrap; }
 .c2-series { font-size: 20px; }
 .c2-chain { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px 22px; }
 .c2-chain .ln { font-family: var(--font-maths); font-size: 20px; line-height: 1.5; white-space: nowrap; }

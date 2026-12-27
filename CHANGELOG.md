@@ -17,6 +17,7 @@ Times are UTC+8; most recent first. New entries go at the top.
 - **Chapter menu**: "Chapter n" in the top left corner opens the list of chapters.
 - **Formulae** are shown one chapter at a time, and some open with a related formula underneath.
 - A drag never counts as a tap, and hidden parts of a screen no longer catch the mouse.
+- The README covers the formula shelf, snapshots and the tests.
 
 ## 2026-12-26
 
