@@ -1,12 +1,12 @@
 // Chapter 2, the new clock: the timescale (t = s/N), picks by chance in short slots, one slot as a matrix.
 import type { RScreen } from './walk';
 import { N, Scene, fresh, leftCount } from './scene';
-import { tpl, say, sub, svgSub, fmtP, share, slotP } from './ui';
+import { tpl, say, sub, svgSub, fmtP, share, slotP, dists } from './ui';
 import { stages } from './screens4';
 import { S4, S5, S6 } from './screens6';
 import { S7, S8, S9 } from './screens7';
-import { S10, S11, S12 } from './screens8';
-import { S13, S14, S15, S16 } from './screens9';
+import { S10, S11, S12, barChart } from './screens8';
+import { S13, S14, S15, S16, bind } from './screens9';
 
 const E = '𝔼';
 const sup = (s: string | number) => `<sup>${s}</sup>`;
@@ -27,9 +27,17 @@ const S1: RScreen = {
     const axis = (cls: string, ticks: string[], label: string) => `<g class="fade ${cls}">
       ${ticks.map((v, i) => `<text class="tk" x="${X(i / 2)}" y="${H - PB + 18}" text-anchor="middle">${v}</text>`).join('')}
       <text class="tk" x="${X(0.5)}" y="${H - 4}" text-anchor="middle">${label}</text></g>`;
+    // The refresh: Chapter 1's distribution step by step, its mean marked. As there, two neighbouring steps are averaged.
+    const LAST = 150, all = dists(LAST + 1), bars = barChart({ W, H, kMax: N, label: `${svgSub('π', 's')}(k)`, ticks: [0, 10, 20, 25, 30, 40, 50], xLabel: 'balls on the left, k', cls: 'c2-refresh' });
     ctx.el.innerHTML = tpl('How many steps does it take to see a real change?', `
       <div class="two derive">
-        <div class="col">
+        <div class="col c2-over">
+        <div class="c2-excol fade c2-first">
+          <div class="raised chart-card">${bars.svg}</div>
+          <div class="c2-s"><span class="mono">s = <b class="c2-step"></b></span><input class="gen-slider" type="range" min="0" max="${LAST}" value="0" disabled aria-label="Step s"></div>
+          <div class="small muted" style="text-align:center">two neighbouring steps averaged, to fill the even/odd gaps</div>
+        </div>
+        <div class="c2-excol fade hide c2-then">
           <div class="raised chart-card"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" class="chart">
             <defs><clipPath id="c2clip"><rect x="${PL}" y="0" width="${W - PL - PR}" height="${H}"/></clipPath></defs>
             <line class="ax" x1="${PL}" x2="${PL}" y1="${PT}" y2="${H - PB}"/>
@@ -38,7 +46,7 @@ const S1: RScreen = {
             <text class="tk ylab" x="${PL}" y="${PT - 12}" text-anchor="middle">𝔼[${svgSub('K', 's')}]/N</text>
             ${axis('in-steps', ['0', '500', '1,000'], 'step s')}
             ${axis('in-s hide', ['0', '1', '2'], 't = s/N')}
-            <g clip-path="url(#c2clip)">${NS.map(n => `<path class="c2-line ${line(n)}"/>`).join('')}</g>
+            <g clip-path="url(#c2clip)">${NS.map(n => `<path class="c2-line ${line(n)}${n > N ? ' fade hide c2-more' : ''}"/>`).join('')}</g>
             <g class="c2-gap fade hide">
               <line class="c2-level" x1="${PL}" x2="${W - PR}" y1="${Y(0.5)}" y2="${Y(0.5)}"/>
               <path class="c2-brace" d="M${X(0.25) - 6},${Y(0.5)}h12m-6,0V${Y(share(1000, 250))}m-6,0h12"/>
@@ -52,7 +60,8 @@ const S1: RScreen = {
               <text class="tk c2-half fade hide" x="${X(0.25) + 9}" y="${Y(v0) + 20}">t = ½</text>
             </g>
           </svg></div>
-          <div class="small muted legend">${NS.map(n => `<span><svg width="30" height="8"><path class="c2-line ${line(n)}" d="M0,4H30"/></svg><span>N = ${n.toLocaleString('en')}</span></span>`).join('')}</div>
+          <div class="small muted legend">${NS.map(n => `<span${n > N ? ' class="fade hide c2-more"' : ''}><svg width="30" height="8"><path class="c2-line ${line(n)}" d="M0,4H30"/></svg><span>N = ${n.toLocaleString('en')}</span></span>`).join('')}</div>
+        </div>
         </div>
         <div class="col side text-col" style="width:520px">
           <p class="say fade"></p>
@@ -71,6 +80,19 @@ const S1: RScreen = {
       }
     };
     draw(0);
+    q('.c2-refresh').classList.add('live');
+    q('.c2-refresh').insertAdjacentHTML('beforeend', `<line class="c3-mean" y1="34" y2="${H - 40}"/><text class="tk c2-at c2-ml" y="24" text-anchor="middle">mean</text>`);
+    const slider = q<HTMLInputElement>('.gen-slider');
+    const step = (v: number) => {
+      slider.value = String(v);
+      const s = Number(slider.value), p = all[s].map((x, k) => (x + all[s + 1][k]) / 2), x = String(46 + (N * share(N, s) + 0.5) * (W - 60) / (N + 1));
+      // The first bars are tall: the axis starts high and comes down to 0.2.
+      bars.draw(ctx.el, k => p[k], Math.max(0.2, Math.round(Math.max(...p) * 115) / 100));
+      q('.c2-step').textContent = String(s);
+      q('.c2-refresh .c3-mean').setAttribute('x1', x); q('.c2-refresh .c3-mean').setAttribute('x2', x); q('.c2-ml').setAttribute('x', x);
+    };
+    bind(slider, 1, step);
+    step(0);
     const rescale = () => {
       ctx.hold(2000);
       ctx.el.querySelectorAll('.in-steps, .c2-num').forEach(e => e.classList.add('hide'));
@@ -84,7 +106,24 @@ const S1: RScreen = {
       });
     };
     stages(ctx, [
-      { say: 'This is still the model from Chapter 1: <b>at every step, exactly one ball is picked and crosses.</b> With more balls, the same change takes more steps.',
+      { say: `In Chapter 1, one of N = 50 balls was picked at every step, and crossed. All of them start on the right, so the <b>distribution</b> of the count on the left starts at 0, and moves towards 25 as it spreads out.`,
+        card: card(`${pis('s')}(k) = P(K${sub('s')} = k)`, `one bar for each k: the chance that k balls are on the left after s steps`, `the dashed line is the mean, ${E}[K${sub('s')}]`),
+        wait: 6400,
+        then: () => {
+          const t0 = performance.now();
+          ctx.frame(now => {
+            const u = ctx.reduced ? 1 : Math.min(1, Math.max(0, (now - t0 - 1200) / 5000)), s = Math.round(LAST * u ** 1.6);
+            if (Number(slider.value) !== s) step(s);
+            if (u < 1) return true;
+            slider.disabled = false;
+            return false;
+          });
+        } },
+      { say: 'Now follow only the mean, as a share of all the balls, and plot it against the steps. For 50 balls it climbs to one half, then stays.',
+        card: card(`${E}[K${sub('s')}]/N`, 'the dashed line’s position, as a share of N', `= ½ · (1 − (1 − 2/N)${sup('s')}), from Chapter 1`),
+        then: () => { q('.c2-first').classList.add('hide'); ctx.after(ctx.reduced ? 0 : 500, () => q('.c2-then').classList.remove('hide')); } },
+      { say: 'The rule is the same for any N: <b>at every step, exactly one ball is picked and crosses.</b> With more balls, the same change takes more steps.',
+        then: () => ctx.el.querySelectorAll('.c2-more').forEach(e => e.classList.remove('hide')),
         card: card('one step = one ball out of N', 'a limitation of the model as it stands', 'its clock counts picks. How much one tick changes depends on how many balls there are') },
       { say: 'To compare them, follow the <b>gap</b>: how far the mean still is from N/2, where it settles.',
         card: card(`gap = N/2 − ${E}[K${sub('s')}]`, `= N/2 · (1 − 2/N)${sup('s')}, from Chapter 1`, 'it starts at N/2, and each step multiplies it by 1 − 2/N, which is almost 1 when N is large'),

@@ -14,7 +14,7 @@ const G = '<span class="ffun">G</span>', GV = '<b class="fvec">g</b>';
 const pLeft = (t: number) => (1 - Math.exp(-2 * t)) / 2;
 
 /** Pointer and arrow keys on a slider; the keys stay here and do not change screens. */
-function bind(el: HTMLInputElement, step: number, move: (v: number) => void) {
+export function bind(el: HTMLInputElement, step: number, move: (v: number) => void) {
   const lo = Number(el.min), hi = Number(el.max);
   el.addEventListener('input', () => move(Number(el.value)));
   el.addEventListener('keydown', e => {

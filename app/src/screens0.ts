@@ -17,7 +17,7 @@ const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * M
 /** The Ornstein–Uhlenbeck density from x0 at time s: mean x0·e^(−2s), variance (1 − e^(−4s))/4. */
 export const ouMean = (x0: number, s: number) => x0 * Math.exp(-2 * s);
 export const ouVar = (s: number) => (1 - Math.exp(-4 * s)) / 4;
-const normal = (x: number, m: number, v: number) => Math.exp(-((x - m) ** 2) / (2 * v)) / Math.sqrt(2 * Math.PI * v);
+export const normal = (x: number, m: number, v: number) => Math.exp(-((x - m) ** 2) / (2 * v)) / Math.sqrt(2 * Math.PI * v);
 
 const svgPath = (pts: [number, number][]) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
 

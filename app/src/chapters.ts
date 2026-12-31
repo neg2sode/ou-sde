@@ -23,6 +23,12 @@ export const CHAPTERS: Chapter[] = [
     about: 'The same fifty balls, but now a pick can come at any moment. The number of picks becomes Poisson, the matrix P becomes a matrix of rates Q, and the distribution follows a differential equation; solved exactly, it is a binomial at every time.',
     screens: 16,
   },
+  {
+    n: 3,
+    title: 'More and more balls',
+    about: 'What is left when the number of balls grows without end. Subtract the mean, divide by √N, and the count becomes a position x. One run follows the Ornstein–Uhlenbeck equation, all runs together the Fokker–Planck equation; solved exactly, the curve is a normal at every time.',
+    screens: 13,
+  },
 ];
 
 export const chapter = (n: number) => CHAPTERS.find(c => c.n === n);

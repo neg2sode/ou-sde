@@ -617,3 +617,76 @@ body.contents-page { overflow: auto; -webkit-user-select: text; user-select: tex
 .keep-big .extra { border-top: 1px solid var(--hairline); padding-top: 10px; margin-top: 4px; }
 .keep-big .extra .eq { font-family: var(--font-maths); font-size: 19px; line-height: 1.5; }
 .replaying, .replaying * { transition: none !important; }
+
+/* Chapter 3 */
+.c3-bars { fill: var(--forward); }
+.c3-old path { fill: none; stroke: var(--secondary-text); stroke-width: 1.2; opacity: 0.6; }
+.c3-tab { width: 100%; }
+.c3-var td:nth-child(3) { font-family: var(--font-body); font-size: 14px; padding-right: 0; }
+.c3-size { font-family: var(--font-maths); font-size: 18px; align-self: center; }
+.c3-var { margin-top: 0; }
+.c3-p200, .c3-sw200 { opacity: 0.35; }
+.c3-mean { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.c3-scene { align-items: center; }
+.c3-three { gap: 0; }
+.c3-three .c2-s { margin-top: 12px; }
+.ball.c3-lit-mean { fill: var(--mean); }
+.ball.c3-lit-vari { fill: var(--vari); }
+.c3-count .ball { transition: fill 0.5s ease, opacity 0.5s ease; }
+.c3-count .c3-dim { opacity: 0.3; }
+.c3-sides { display: grid; grid-template-columns: 1fr 1fr; text-align: center; }
+.c3-sides b { display: block; font-family: var(--font-maths); font-size: 18px; }
+.c3-sides span { font-size: 14px; color: var(--secondary-text); }
+.c3-scale { width: 460px; }
+.c3-scale td { font-family: var(--font-maths); }
+.c3-scale tr.now td { font-weight: 700; background: var(--hl); }
+.c3-win { fill: var(--hl); }
+.chart .c3-thin { stroke-width: 1.1; }
+.c3-kicks path { fill: var(--text); }
+.c3-nb { opacity: 0.45; }
+.c3-green { fill: none; stroke: var(--forward); stroke-width: 2.5; }
+.c3-fill, .c3-hump { fill: var(--forward); opacity: 0.25; }
+.c3-hump { opacity: 0.6; }
+.chart .c3-run1 { stroke: var(--secondary-text); stroke-width: 0.8; opacity: 0.35; }
+.c3-read { white-space: pre; }
+.c3-match { width: 100%; margin-top: 16px; }
+.c3-match td:nth-child(n+2) { font-family: var(--font-maths); }
+.c3-match th:first-child, .c3-match td:first-child { text-align: left; }
+.c3-was { fill: none; }
+.c3-stack { transition: opacity 0.5s ease; }
+.c3-stack.c3-faint { opacity: 0.35; }
+.c3-next { margin-top: 16px; }
+.c3-group { display: grid; grid-template-columns: auto 1fr; gap: 12px 18px; align-items: center; padding: 14px 18px; border-left: 3px solid var(--text); }
+.c3-group .lhs { grid-column: 1 / -1; }
+.c3-group .lhs, .c3-group .ln, .c3-limit .ln { font-family: var(--font-maths); font-size: 18px; line-height: 1.5; white-space: nowrap; }
+.c3-group .why { font-size: 14px; color: var(--secondary-text); }
+.c3-group sub, .c3-limit sub { line-height: 0; }
+.c3-limit { display: flex; flex-direction: column; gap: 6px; padding: 10px 18px; border-left: 3px solid var(--text); }
+.c3-limit + .c3-limit { margin-top: 18px; }
+.c3-limit .ln.big { font-size: 22px; }
+
+/* The mean (the pull) and the variance (the random part), in Chapter 3 only. Screen 5 lights the balls in these colours;
+   elsewhere only the two names and the points on a curve carry them, and formulas stay plain. */
+:root { --mean: var(--forward); --vari: var(--backward); }
+.m-mean, .c2-tab td .m-mean { color: var(--mean); fill: var(--mean); }
+.m-vari, .c2-tab td .m-vari { color: var(--vari); fill: var(--vari); }
+.c3-pt { stroke: var(--background); stroke-width: 2.5; }
+.c3-name { font-size: 15px; font-weight: 700; }
+.c3-name span + span { display: block; font-size: 13px; font-weight: 400; color: var(--secondary-text); white-space: nowrap; }
+.c3-again { display: flex; flex-direction: column; gap: 14px; }
+
+.scene .ball.c3-open { fill: var(--background); stroke: var(--secondary-text); stroke-width: 2; }
+.c3-lr { border-collapse: collapse; }
+.c3-lr th { font-size: 14px; font-weight: 600; color: var(--secondary-text); padding: 6px 12px 6px 0; text-align: left; white-space: nowrap; }
+.c3-lr tr:first-child th { text-align: center; }
+.c3-lr td { font-family: var(--font-maths); font-size: 18px; padding: 12px 16px; border: 1px solid var(--hairline); text-align: center; white-space: nowrap; }
+.c3-lr sup { line-height: 0; }
+.c3-side td { padding-top: 6px; padding-bottom: 6px; }
+.c3-eqs { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; font-family: var(--font-maths); font-size: 18px; line-height: 1.5; white-space: nowrap; }
+.c3-eqs sub, .c3-eqs sup { line-height: 0; }
+.c3-eqs .gap, .c3-eqs div:has(+ .gap) { margin-top: 12px; }
+.c3-def { display: flex; gap: 28px; margin-bottom: 18px; font-family: var(--font-maths); font-size: 15px; color: var(--secondary-text); }
+.c3-def sub { line-height: 0; }
+.c3-meters { display: grid; grid-template-columns: 60px 300px 70px; gap: 6px 14px; align-items: center; justify-content: center; }
+.c3-meters div { height: 10px; background: var(--hl); }
+.c3-meters i { display: block; height: 100%; background: var(--text); }

@@ -90,6 +90,26 @@ export const KEEPS: Keep[] = [
     eq: 'π Q = 0', means: 'π = Binomial(N, ½) is stationary: start there and you stay there',
     more: `Balls keep crossing, but at every bar in = out, so d${pit('t')}/dt = 0. As t grows, ${pit('t')} tends to π from any start.`,
     extra: [{ eq: 'π(k) (N−k) = π(k+1) (k+1)', note: 'the reason: between neighbours, up and down cancel' }] },
+  { id: 'position', ch: 3, screen: 4,
+    eq: `X${sub('t')} = (K${sub('t')} − N/2) / √N`, means: 'the position: how far the count is from the middle, in units of √N',
+    more: `One pick moves it by 1/√N, and there are N picks per unit of t. A value x of X${sub('t')} is the count k = N/2 + x√N. Dividing by √N keeps the spread the same size for every N.` },
+  { id: 'sde', ch: 3, screen: 6, from: 'sde',
+    eq: 'dX = −2X dt + dW', means: 'the path as N → ∞: a pull to the middle, and a random part',
+    more: 'Over a short time dt, the change is −2X dt on average, plus dW: normal, with mean 0 and variance dt, independent of everything before. It is called the Ornstein–Uhlenbeck process.',
+    extra: [{ eq: 'dX ≈ Normal(−2x dt, dt)', note: 'the change over dt: a sum over many independent balls' }] },
+  { id: 'density', ch: 3, screen: 7,
+    eq: `p(x, t) ≈ √N ${pit('t')}(k)`, means: 'the density of the position at time t',
+    more: 'A bar is 1/√N wide, and its area is its chance, so its height is √N times the chance. As N → ∞ the tops of the bars run along the curve p. The area under it between two positions is the chance of being between them.' },
+  { id: 'fp', ch: 3, screen: 9, from: 'fp',
+    eq: '∂p/∂t =<br>∂/∂x (2x p) + ½ ∂²p/∂x²', means: 'the curve as N → ∞: squeezed by the pull, spread by the random part',
+    more: 'It is Chapter 2’s in − out for one bar, as the bars become a curve. The first term belongs to −2X dt, the second to dW. It is called the Fokker–Planck equation.' },
+  { id: 'normal', ch: 3, screen: 11, from: 'normal',
+    eq: `X${sub('t')} ~ Normal(x${sub(0)} e${sup('−2t')},<br>¼ (1 − e${sup('−4t')}))`, means: 'the position at time t from the start x₀, as N → ∞',
+    more: 'It is Chapter 2’s binomial as N → ∞. The mean and the variance are the same for every N; the normal shape comes from adding up many independent balls.' },
+  { id: 'rest', ch: 3, screen: 12,
+    eq: `p(x) = √(2/π) e${sup('−2x²')}`, means: 'the curve at rest: Normal(0, ¼)',
+    more: 'Every start leads here. It is what the equation of the curve gives when nothing changes, ∂p/∂t = 0. The curve is still while the paths keep moving.',
+    extra: [{ eq: 'dp/dx = −4x p', note: 'its slope, from ∂p/∂t = 0' }] },
 ];
 
 /**
@@ -106,6 +126,9 @@ export const MARKS: Mark[] = [
   { id: 'agree', ch: 2, screen: 11 }, // π₀e^(tQ) = Σ P(#picks = n) π₀Pⁿ
   { id: 'exact', ch: 2, screen: 14 }, // K_t ~ Binomial(N, ½(1 − e^(−2t)))
   { id: 'ode', ch: 2, screen: 8 },    // dπ/dt = πQ, the central result of chapter 2
+  { id: 'sde', ch: 3, screen: 6 },    // dX = −2X dt + dW
+  { id: 'fp', ch: 3, screen: 9 },     // ∂p/∂t = ∂/∂x (2x p) + ½ ∂²p/∂x²
+  { id: 'normal', ch: 3, screen: 11 }, // X_t ~ Normal(x₀e^(−2t), ¼(1 − e^(−4t)))
 ];
 export const markAt = (ch: number, at: number) => MARKS.find(m => m.ch === ch && m.screen === at + 1);
 

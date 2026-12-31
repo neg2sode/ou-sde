@@ -7,6 +7,11 @@ describe('the timescale', () => {
   it('uses the exact mean of Chapter 1', () => {
     dists(100).forEach((p, t) => expect(share(N, t)).toBeCloseTo(p.reduce((s, v, k) => s + v * k, 0) / N, 10));
   });
+  it('has the mean within 0.1 of 25, and settled bars, at the end of the opening refresh', () => {
+    const all = dists(151), p = all[150].map((v, k) => (v + all[151][k]) / 2);
+    expect(N / 2 - N * share(N, 150)).toBeLessThan(0.1);
+    p.forEach((v, k) => expect(Math.abs(v - binomP(N, 0.5, k))).toBeLessThan(0.002));
+  });
   it('takes about N/2 steps to shrink the gap to 1/e', () => {
     for (const n of [50, 200, 1000]) expect(Math.abs(-1 / Math.log(1 - 2 / n) - n / 2)).toBeLessThan(0.6);
   });

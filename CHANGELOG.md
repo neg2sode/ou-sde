@@ -2,6 +2,21 @@
 
 Times are UTC+8; most recent first. New entries go at the top.
 
+## 2026-12-31
+
+### 21:45 · Chapter 3: more and more balls
+- **A new chapter of 13 screens** at `/ou-sde/3/`, now on the contents page and in the chapter menu.
+- **The scale** (1–4): a recap; the share of balls on the left settles down as N grows, but the spread in balls does not; subtract N/2 and divide by √N, and the spread stays ½ for every N. This is the position Xₜ = (Kₜ − N/2)/√N.
+- **One run** (5–6): counting the balls that cross in a short time dt gives the average change −2x dt and the variance dt; with the central limit theorem, dX = −2X dt + dW, the Ornstein–Uhlenbeck process.
+- **All runs** (7–10): the bars become a density p(x, t); Chapter 2's in − out for one bar, regrouped, becomes ∂p/∂t = ∂/∂x (2x p) + ½ ∂²p/∂x², the Fokker–Planck equation; what each of its two terms does alone, and both together.
+- **Exactly** (11–13): the count is two binomials added up, so the position tends to Normal(x₀e^(−2t), ¼(1 − e^(−4t))); the curve at rest, Normal(0, ¼), from the equation alone; Chapters 2 and 3 side by side.
+- Limits that are argued but not proved are named as such on the screens.
+- Six formulae join the shelf; three of them are looped.
+- New tests check the chapter's claims against exact computation, for up to 5,000 balls.
+
+### 21:45 · Chapter 2: a refresher at the start
+- Screen 1 opens on Chapter 1's distribution moving step by step, with its mean marked; then that mean alone, as a curve, before more balls are added. Screen numbers and links are unchanged.
+
 ## 2026-12-28
 
 ### 00:30 · Chapter 2: from steps to continuous time

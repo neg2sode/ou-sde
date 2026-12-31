@@ -114,6 +114,48 @@ export function taylorCoefs(k: number, nMax: number): number[] {
   return out;
 }
 
+/** Chapter 3: Binomial(n, ½) as [k, height], the tallest bar at 1, out to where it is too small to see. n is even. */
+export function restBars(n: number): [number, number][] {
+  const up: [number, number][] = [];
+  for (let k = n / 2, v = 1; k <= n && v > 1e-4; v *= (n - k) / (k + 1), k++) up.push([k, v]);
+  return [...up.slice(1).reverse().map(([k, v]): [number, number] => [n - k, v]), ...up];
+}
+/** The count nearest to position x with n balls: n/2 + x√n, as a whole number. */
+export const countAt = (n: number, x: number) => Math.round(n / 2 + x * Math.sqrt(n));
+/** One run of n balls from position x0 up to time tMax, picks at random times: [t, x] after each pick. */
+export function posPath(n: number, x0: number, tMax: number): [number, number][] {
+  const r = Math.sqrt(n), x = (k: number) => (k - n / 2) / r;
+  let k = countAt(n, x0), t = 0;
+  const out: [number, number][] = [[0, x(k)]];
+  for (;;) {
+    t -= Math.log(1 - Math.random()) / n;
+    if (t > tMax) return out;
+    k += Math.random() < (n - k) / n ? 1 : -1;
+    out.push([t, x(k)]);
+  }
+}
+
+/** Binomial(m, q) for any m, as { lo, p }: the chances of lo, lo + 1, …, leaving out the ends too small to matter.
+ *  Built outwards from the likeliest number: (1 − q)^m can be too small to store. */
+export function binomial(m: number, q: number): { lo: number; p: number[] } {
+  const top = Math.min(m, Math.floor((m + 1) * q)), out = [1], odds = q / (1 - q);
+  let lo = top;
+  for (let i = top, v = 1; i < m && v > 1e-10; i++) out.push(v *= (m - i) / (i + 1) * odds);
+  for (let i = top, v = 1; i > 0 && v > 1e-10; i--) { out.unshift(v *= i / (m - i + 1) / odds); lo = i - 1; }
+  const sum = out.reduce((a, v) => a + v, 0);
+  return { lo, p: out.map(v => v / sum) };
+}
+
+/** The exact law of the change in the count over a time dt, long or short, from the count nearest to x0: [change, chance].
+ *  Each ball has crossed with chance ½(1 − e^(−2dt)), on its own, whichever side it is on. */
+export function changeLaw(n: number, x0: number, dt: number): [number, number][] {
+  const k = countAt(n, x0), q = (1 - Math.exp(-2 * dt)) / 2;
+  const crossed = (m: number) => binomial(m, q);
+  const out = crossed(k), inn = crossed(n - k), L = out.p.length - 1, law = new Array<number>(L + inn.p.length).fill(0);
+  inn.p.forEach((a, j) => out.p.forEach((b, i) => { law[j - i + L] += a * b; }));
+  return law.map((v, i): [number, number] => [i - L + inn.lo - out.lo, v]);
+}
+
 const lnFact = (n: number) => { let s = 0; for (let i = 2; i <= n; i++) s += Math.log(i); return s; };
 /** P(n successes in m trials of chance p). */
 export const binomP = (m: number, p: number, n: number) =>
@@ -129,6 +171,10 @@ export const fracP = (k: number, j: number) => (j === k + 1 ? (k === 0 ? '1' : `
 
 /** Mark the card a screen highlights (see MARKS in shelf.ts): once the screen is finished it gets a hand-drawn loop. */
 export const mark = (id: string, html: string) => html.replace(/^(\s*)<div /, `$1<div data-mark="${id}" `);
+
+/** Marks for Chapter 3: what belongs to the mean (the pull), and what belongs to the variance (the random part). */
+export const mean = (html: string) => `<span class="m-mean">${html}</span>`;
+export const vari = (html: string) => `<span class="m-vari">${html}</span>`;
 
 export const sub = (s: string | number) => `<sub>${s}</sub>`;
 /** A symbol with a subscript, inside SVG text. */
