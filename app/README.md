@@ -50,6 +50,8 @@ src/
   screens11.ts     Chapter 3, 5–6: counting the balls, the equation of a path
   screens12.ts     Chapter 3, 7–10: from bars to a curve, one bar again, the equation of the curve, what each term does
   screens13.ts     Chapter 3, 11–13: the whole curve, the curve at rest, side by side
+  screens14.ts     Chapter 4, 1–5: the start, Chapter 1 from any start, one question for every start, one step by hand, multiply from either end
+  screens15.ts     Chapter 4, 6–12: the equation for the answers, row or column, from Q to L, two equations from one Q, what each term does, they meet anywhere, side by side
   fonts.css, .ts   the fonts, served with the site (assets/fonts/, SIL OFL) and loaded before the first screen
   styles.css       palette tokens and shared pieces
   rewrite.css      the screens' own styles

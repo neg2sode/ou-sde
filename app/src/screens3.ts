@@ -205,13 +205,13 @@ export const R13: RScreen = {
   title: 'F as a column vector',
   run(ctx) {
     const rowE = (k: string) => `<span class="ve">${pit()}(${k})</span>`;
-    const colE = (k: string) => `<span class="ve">f${sub(k)}</span>`;
-    const prod = (k: string) => `<span class="pe" data-k="${k}">${pit()}(${k}) f${sub(k)}</span>`;
+    const colE = (k: string) => `<span class="ve">f(${k})</span>`;
+    const prod = (k: string) => `<span class="pe" data-k="${k}">${pit()}(${k}) f(${k})</span>`;
     ctx.el.innerHTML = tpl(`Write ${F} as a column vector.`, `
       <div class="col center r13">
         <p class="say fade" style="max-width:1000px;text-align:center"></p>
         <div class="fvdef-row">
-          ${card('fvdef', `${FV} = (${F}(0), ${F}(1), …, ${F}(50))ᵀ`, `the <b>column vector</b> of ${F}: its 51 values, stacked in order of k. Entry k is f${sub('k')} = ${F}(k).`, `for example, ${F}(k) = k${sup(2)} gives ${FV} = (0, 1, 4, 9, …, 2500)ᵀ`)}
+          ${card('fvdef', `${FV} = (${F}(0), ${F}(1), …, ${F}(50))ᵀ`, `the <b>column vector</b> of ${F}: its 51 values, stacked in order of k. Entry k is f(k) = ${F}(k).`, `for example, ${F}(k) = k${sup(2)} gives ${FV} = (0, 1, 4, 9, …, 2500)ᵀ`)}
         </div>
         <div class="rxc mono fade hide">
           <div class="vrow"><span class="br">[</span>${['0', '1'].map(rowE).join('')}<span class="ve dots">⋯</span>${rowE('50')}<span class="br">]</span></div>

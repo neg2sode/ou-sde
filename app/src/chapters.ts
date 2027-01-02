@@ -29,6 +29,12 @@ export const CHAPTERS: Chapter[] = [
     about: 'What is left when the number of balls grows without end. Subtract the mean, divide by √N, and the count becomes a position x. One run follows the Ornstein–Uhlenbeck equation, all runs together the Fokker–Planck equation; solved exactly, the curve is a normal at every time.',
     screens: 13,
   },
+  {
+    n: 4,
+    title: 'One question, every start',
+    about: 'The same walk, asked the other way round. Instead of following one start forward, take one question about the end and answer it from every start at once, going backward. Steps, rates and position each have a backward equation beside the forward one, and the two meet anywhere with the same answer.',
+    screens: 12,
+  },
 ];
 
 export const chapter = (n: number) => CHAPTERS.find(c => c.n === n);

@@ -2,6 +2,21 @@
 
 Times are UTC+8; most recent first. New entries go at the top.
 
+## 2027-01-02
+
+### 22:15 · Chapter 4: one question, every start
+- **A new chapter of 12 screens** at `/ou-sde/4/`, now on the contents page and in the chapter menu.
+- **In steps** (1–5): any start instead of one; one question about the end, answered from every start at once, fₛ = Pˢf; one step by hand, fₛ₊₁ = Pfₛ; and the same answer multiplied from either end, where each step π gives back is a step f takes.
+- **In continuous time** (6–7): τ is the time back from the end, and df_τ/dτ = Qf_τ; the same Q read by column for π and by row for f, and its transpose.
+- **In position** (8–11): with more and more balls Q becomes L = −2x ∂/∂x + ½ ∂²/∂x², so ∂f/∂τ = Lf, the Kolmogorov backward equation; Fokker–Planck is the equation of its partner L*; what each term does to f; and the two meet anywhere, by integrating by parts.
+- **Side by side** (12): forward and backward, for Chapters 1, 2 and 3.
+- Four formulae join the shelf; three of them are looped.
+- New tests check the chapter's claims against exact computation.
+
+### 22:15 · Notation in Chapters 1 and 2
+- The entries of a vector of values are written f(k), no longer with k as a subscript; a subscript on a vector is now always a step or a time.
+- On the shelf, dX = −2X dt + dW now says what dX is: X at t + dt minus X at t.
+
 ## 2026-12-31
 
 ### 21:45 · Chapter 3: more and more balls

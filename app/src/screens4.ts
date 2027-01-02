@@ -93,7 +93,7 @@ export function stages(ctx: RCtx, steps: { say: string; card: string; then?: () 
     else if (s.wait && !ctx.reduced) { ctx.tap(null); ctx.after(s.wait, () => ctx.tap(go, 'Tap anywhere to continue')); }
   };
   go();
-  if (!steps[0].wait || ctx.reduced) ctx.tap(go, 'Tap anywhere to continue');
+  if (steps.length > 1 && (!steps[0].wait || ctx.reduced)) ctx.tap(go, 'Tap anywhere to continue');
 }
 
 // ---------- 14 · the mean ----------
@@ -124,9 +124,9 @@ export const R14: RScreen = {
       { say: `Start with the mean, with ${F}(k) = k. To find a formula, relate one step to the next:`,
         card: card(`${E}[K${sub('s+1')}] = ${pit('s+1')} ${FV} = (${pit()} P) ${FV}`, `since ${E}[${Kt}] = ${pit()} ${FV}`) },
       { say: `${pit()}P has no simple form. But a product can be grouped the other way, and <b>P${FV}</b> is easy:`,
-        card: card(`(${pit()} P) ${FV} = ${pit()} (P ${FV})`, `P${FV} is a column vector. Its entry k, (P${FV})${sub('k')} = Σ${sub('j')} P${sub('kj')} f${sub('j')}, is the average of ${F} one step after starting at k.`) },
+        card: card(`(${pit()} P) ${FV} = ${pit()} (P ${FV})`, `P${FV} is a column vector. Its entry k, (P${FV})(k) = Σ${sub('j')} P${sub('kj')} f(j), is the average of ${F} one step after starting at k.`) },
       { say: `From k, the count goes up with chance (N − k)/N and down with chance k/N:`,
-        card: card(`(P${FV})${sub('k')} = (1 − 2/N) k + 1`, `= (k + 1)(N − k)/N + (k − 1)k/N`, `so P${FV} = (1 − 2/N) ${FV} + ${ONE}, where ${ONE} is the column of ones`) },
+        card: card(`(P${FV})(k) = (1 − 2/N) k + 1`, `= (k + 1)(N − k)/N + (k − 1)k/N`, `so P${FV} = (1 − 2/N) ${FV} + ${ONE}, where ${ONE} is the column of ones`) },
       { say: `Multiply by ${pit()} on the left: ${pit()}${FV} = ${E}[${Kt}], and ${pit()}${ONE} = 1 because ${pit()} adds up to 1.`,
         card: card(`${E}[K${sub('s+1')}] = (1 − 2/N) ${E}[${Kt}] + 1`, 'one step of the mean, without ever writing down π<sub>s</sub>') },
       { say: `Measured from N/2, each step shrinks the gap by the same factor 1 − 2/N = 0.96. Starting from ${E}[K${sub(0)}] = 0:`,
@@ -165,7 +165,7 @@ export const R15: RScreen = {
       { say: `For the spread, measure the distance from the middle. Centring at N/2 rather than at the moving mean keeps the step as simple as before.`,
         card: card(`${G}(k) = (k − N/2)${sup(2)}`, `with column vector ${GV}; write x = k − N/2`) },
       { say: `One step moves x up with chance (N/2 − x)/N and down with chance (N/2 + x)/N. So, as for the mean:`,
-        card: card(`(P${GV})${sub('k')} = (1 − 4/N) x${sup(2)} + 1`, `= (x + 1)${sup(2)}(N/2 − x)/N + (x − 1)${sup(2)}(N/2 + x)/N`, `so P${GV} = (1 − 4/N) ${GV} + ${ONE}`) },
+        card: card(`(P${GV})(k) = (1 − 4/N) x${sup(2)} + 1`, `= (x + 1)${sup(2)}(N/2 − x)/N + (x − 1)${sup(2)}(N/2 + x)/N`, `so P${GV} = (1 − 4/N) ${GV} + ${ONE}`) },
       { say: `Multiply by ${pit()} and solve as before. The start is K${sub(0)} = 0, so ${G}(K${sub(0)}) = N${sup(2)}/4:`,
         card: card(`${E}[(${Kt} − N/2)${sup(2)}] = N/4 + (1 − 4/N)${sup('s')} · N(N − 1)/4`, '', `from ${E}[${G}(K${sub('s+1')})] = (1 − 4/N) ${E}[${G}(${Kt})] + 1`) },
       { say: `Subtract the squared distance of the mean from N/2, which the last screen gave:`,

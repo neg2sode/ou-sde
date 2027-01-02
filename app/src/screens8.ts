@@ -263,7 +263,7 @@ export const S12: RScreen = {
     const q = <T extends Element>(s: string) => ctx.el.querySelector<T>(s)!;
     const Qe = (j: string) => `Q${sub(`k,${j}`)}`;
     // The same three lines as on “One bar”, here for Q f.
-    const qf = (t: [string, string, string], note: string) => `<div class="c2-key sm three"><div class="lhs">(Q${FV})${sub('k')} =</div>
+    const qf = (t: [string, string, string], note: string) => `<div class="c2-key sm three"><div class="lhs">(Q${FV})(k) =</div>
       <div class="io"></div><div class="kterm">${t[0]}</div><div class="why">down, to k − 1</div>
       <div class="io">+</div><div class="kterm">${t[1]}</div><div class="why">up, to k + 1</div>
       <div class="io">+</div><div class="kterm">${t[2]}</div><div class="why">leaves k, either way</div></div>
@@ -280,7 +280,7 @@ export const S12: RScreen = {
         card: qf([`${Qe('k−1')} · ${F}(k−1)`, `${Qe('k+1')} · ${F}(k+1)`, `${Qe('k')} · ${F}(k)`], `each term: the rate × the value of ${F} there`),
         then: () => show('.c2-vals', '.c2-cl') },
       { say: `Put in the rates: k down, N − k up, −N for leaving. Since <span class="nb">N = k + (N − k)</span>, <b>each move takes one −${F}(k)</b>:`,
-        card: `<div class="c2-key sm"><div class="lhs">(Q${FV})${sub('k')} =</div>
+        card: `<div class="c2-key sm"><div class="lhs">(Q${FV})(k) =</div>
           <div class="io"></div><div class="kterm">k · ${F}(k−1)</div><div class="why">down</div>
           <div class="io">+</div><div class="kterm">(N−k) · ${F}(k+1)</div><div class="why">up</div>
           <div class="io">−</div><div class="kterm">N · ${F}(k)</div><div class="why">leaves k, either way</div>
@@ -290,7 +290,7 @@ export const S12: RScreen = {
           <div class="small muted c2-under">each rate times how much that move changes ${F}: how fast the average of ${F} changes when the count is k</div>`,
         then: () => { q('.c2-vals').classList.add('hide'); q('.c2-cl').classList.add('hide'); ctx.after(ctx.reduced ? 0 : 500, () => { q('.c2-cl').textContent = 'what each move adds to F'; show('.c2-gen', '.c2-cl'); }); } },
       { say: `For the mean, take ${F}(k) = k. A move up adds 1 and a move down takes 1 away.`,
-        card: parts([['k · (−1)', 'balls on the left,<br>each going out'], '+', ['(N−k) · (+1)', 'balls on the right,<br>each coming in'], '=', ['N−2k', `(Q${FV})${sub('k')}`]], 'positive when fewer than half are on the left, negative when more are'),
+        card: parts([['k · (−1)', 'balls on the left,<br>each going out'], '+', ['(N−k) · (+1)', 'balls on the right,<br>each coming in'], '=', ['N−2k', `(Q${FV})(k)`]], 'positive when fewer than half are on the left, negative when more are'),
         then: () => { q('.c2-gen').classList.add('hide'); ctx.after(ctx.reduced ? 0 : 500, () => show('.c2-one1')); } },
       { say: `Average over k with ${pis()}. The mean gets an equation of its own: <b>it is always pulled towards N/2</b>, faster the further away it is.`,
         card: card(`d/dt ${E}[${Kt}] = N − 2 ${E}[${Kt}]`, 'the slope depends only on where the mean is now', 'each arrow has this slope. At N/2 = 25 it is 0'),

@@ -59,6 +59,17 @@ export function dists(nMax: number): number[][] {
   return out;
 }
 
+/** Pˢ, row by row: row k is the distribution after s steps from the start k. */
+export const powRows = (s: number): number[][] => Array.from({ length: N + 1 }, (_, k) => {
+  let p = new Array<number>(N + 1).fill(0);
+  p[k] = 1;
+  for (let i = 0; i < s; i++) p = stepDist(p);
+  return p;
+});
+
+/** One step back: from the average answer at each count with s steps to go to s + 1 steps to go, (P u)(k). */
+export const stepBack = (u: number[]): number[] => u.map((_, k) => (k < N ? (N - k) / N * u[k + 1] : 0) + (k > 0 ? k / N * u[k - 1] : 0));
+
 /** One run of the count from 0: K₀, K₁, …, K_steps. */
 export function runPath(steps: number): number[] {
   let k = 0;
@@ -144,6 +155,15 @@ export function binomial(m: number, q: number): { lo: number; p: number[] } {
   for (let i = top, v = 1; i > 0 && v > 1e-10; i--) { out.unshift(v *= i / (m - i + 1) / odds); lo = i - 1; }
   const sum = out.reduce((a, v) => a + v, 0);
   return { lo, p: out.map(v => v / sum) };
+}
+
+/** The distribution at time t from the start k: of the k balls on the left some stay, of the others some come. */
+export function lawFrom(k: number, t: number): number[] {
+  const out = new Array<number>(N + 1).fill(0);
+  if (t <= 0) { out[k] = 1; return out; }
+  const e = Math.exp(-2 * t), a = binomial(k, (1 + e) / 2), b = binomial(N - k, (1 - e) / 2);
+  a.p.forEach((p, i) => b.p.forEach((q, j) => { out[a.lo + i + b.lo + j] += p * q; }));
+  return out;
 }
 
 /** The exact law of the change in the count over a time dt, long or short, from the count nearest to x0: [change, chance].

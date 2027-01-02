@@ -690,3 +690,103 @@ body.contents-page { overflow: auto; -webkit-user-select: text; user-select: tex
 .c3-meters { display: grid; grid-template-columns: 60px 300px 70px; gap: 6px 14px; align-items: center; justify-content: center; }
 .c3-meters div { height: 10px; background: var(--hl); }
 .c3-meters i { display: block; height: 100%; background: var(--text); }
+
+/* Chapter 4 */
+.c4-many path, .c4-one { fill: none; stroke: var(--secondary-text); stroke-width: 1; opacity: 0.3; stroke-linejoin: round; }
+.c4-one { stroke: var(--text); stroke-width: 1.6; opacity: 1; }
+.c4-row rect, .c4-col rect { fill: var(--text); }
+.c4-col { opacity: 0.4; }
+.c4-col.on { opacity: 1; }
+.c4-row { transition: opacity 0.4s ease; }
+.c4-row.on { transition: none; }
+.picked .c4-row:not(.on) { opacity: 0.3; }
+.c4-row.on rect, .c4-col.on rect { fill: var(--forward); }
+.c4-frame { fill: none; stroke: var(--hairline); }
+.c4-box { fill: none; stroke: var(--text); stroke-width: 1.5; }
+.c4-pic { position: relative; }
+.chart .c4-lab { fill: var(--text); font-size: 14px; }
+.c4-v { font-weight: 700; }
+.c4-how { fill: var(--secondary-text); }
+.c4-f { fill: none; stroke: var(--backward); stroke-width: 2.5; }
+.c4-u rect, .c4-back rect, .c4-front rect { fill: var(--backward); }
+.c4-u rect.now { fill: var(--text); }
+/* The answers are the point: everything else gives up its colour and steps back. */
+.c4-steps .c4-f, .c4-steps .c4-b, .c4-steps .c4-ask .c4-amb { transition: stroke 0.5s ease, fill 0.5s ease; }
+.c4-steps .c4-end, .c4-steps .c4-ask, .c4-steps > g:first-of-type { transition: opacity 0.5s ease; }
+.quiet .c4-f { stroke: var(--secondary-text); }
+.quiet .c4-b, .quiet .c4-ask .c4-amb, .quiet .c4-col.on rect { fill: var(--secondary-text); }
+.quiet .c4-end, .quiet .c4-ask, .quiet > g:first-of-type, .c4-steps.quiet > g:first-of-type { opacity: 0.45; }
+.chart .c4-ans { font-family: var(--font-body); font-size: 15px; }
+.chart .c4-val { font-size: 20px; }
+.chart .c4-head { font-size: 15px; fill: var(--secondary-text); }
+.c4-amb { fill: var(--backward); font-family: var(--font-maths); font-size: 17px; font-weight: 700; }
+/* A slider drawn as the dot it moves. The thumb is THUMB wide in screens14.ts, so it sits exactly on its value. */
+.c4-over { position: absolute; appearance: none; -webkit-appearance: none; background: transparent; }
+.c4-over:disabled { opacity: 1; }
+/* A big dot says "drag me", so until it can be dragged it is small. */
+.c4-over::-webkit-slider-thumb { transition: transform 0.35s ease; }
+.c4-over::-moz-range-thumb { transition: transform 0.35s ease; }
+.c4-over:disabled::-webkit-slider-thumb { transform: scale(0.45); }
+.c4-over:disabled::-moz-range-thumb { transform: scale(0.45); }
+.c4-up { transform: rotate(-90deg); }
+.c4-over::-webkit-slider-runnable-track { height: 2px; background: transparent; }
+.c4-over::-moz-range-track { height: 2px; background: transparent; }
+.c4-over::-webkit-slider-thumb { -webkit-appearance: none; margin-top: -8px; width: 18px; height: 18px; border: none; border-radius: 9px; background: var(--text); }
+.c4-over::-moz-range-thumb { width: 18px; height: 18px; border: none; border-radius: 9px; background: var(--text); }
+.c4-fwd { color: var(--forward); font-weight: 700; }
+.c4-bwd { color: var(--backward); font-weight: 700; }
+.c4-gp rect, .c4-bp rect { fill: var(--forward); }
+.c4-gf rect, .c4-bf rect { fill: var(--backward); }
+.c4-edge { stroke: var(--text); stroke-width: 2; }
+.c4-tok { font-family: var(--font-maths); font-size: 15px; font-weight: 700; transition: fill 0.25s ease; }
+.c4-tp { fill: var(--forward); }
+.c4-tf { fill: var(--backward); }
+.c4-give { fill: none; stroke: var(--text); stroke-width: 1.5; }
+.c4-p { padding: 1px 5px; border-radius: 3px; box-shadow: inset 0 0 0 1.5px var(--text); }
+.c4-sum { display: grid; grid-template-columns: auto auto; gap: 4px 28px; justify-content: center; font-size: 15px; }
+.c4-np, .c4-nf { display: inline-block; width: 34px; text-align: center; font-family: var(--font-maths); font-size: 18px; }
+.c4-sum .c4-eq { grid-column: 1 / -1; text-align: center; font-family: var(--font-maths); font-size: 20px; }
+.c4-sum sub { line-height: 0; }
+.c4-fbar { fill: var(--backward); opacity: 0.35; }
+.c4-fbar.on { opacity: 1; }
+.c4-link { fill: none; stroke: var(--backward); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.chart .c4-val { font-size: 18px; }
+.c4-sp { fill: var(--forward); opacity: 0.22; }
+.c4-sf { fill: var(--backward); opacity: 0.22; }
+.c4-sh { fill: var(--text); }
+.c4-np, .c4-nf { width: auto; padding: 0 8px; }
+.c4-q { fill: var(--hl); opacity: 0.5; }
+.c4-q.fw { fill: var(--forward); opacity: 0.28; }
+.c4-q.bw { fill: var(--backward); opacity: 0.28; }
+.chart .c4-qt { font-size: 14px; }
+.chart .c4-qt.on { font-weight: 700; }
+.c4-line { fill: none; stroke: var(--backward); stroke-width: 2; }
+.c4-views td, .c4-views th { white-space: nowrap; }
+.c4-L { font-size: 24px; white-space: nowrap; }
+.c4-L { font-size: 20px; }
+.c4-wait { margin-top: 14px; font-size: 16px; }
+.c4-wait .mono { margin-top: 6px; font-size: 18px; }
+.c4-two { display: flex; flex-direction: column; gap: 20px; }
+.c4-grp { display: flex; flex-direction: column; gap: 8px; padding: 4px 18px 6px; border-left: 3px solid var(--text); }
+.c4-head { font-size: 15px; font-weight: 600; }
+.c4-row { display: flex; align-items: baseline; }
+.c4-row .ln { font-family: var(--font-maths); font-size: 21px; line-height: 1.45; white-space: nowrap; }
+.c4-row sub { line-height: 0; }
+.c4-rl { width: 120px; flex: none; font-size: 15px; color: var(--secondary-text); }
+.c4-note { font-size: 15px; color: var(--secondary-text); }
+.c4-like { margin-top: 20px; font-size: 20px; }
+.c4-area { fill: var(--backward); opacity: 0.22; }
+.c4-slide { stroke: var(--text); stroke-width: 1.5; }
+.c4-from { fill: none; stroke: var(--text); stroke-width: 1.5; }
+.c4-dot { fill: var(--text); }
+.c4-rise { fill: none; stroke-width: 3; }
+.c4-rise.fw { stroke: var(--forward); }
+.c4-rise.bw { stroke: var(--backward); }
+.c4-guide { stroke: var(--secondary-text); stroke-width: 1; stroke-dasharray: 3 4; }
+.c4-diff { stroke-width: 3; }
+.chart .c4-sign { font-size: 30px; font-weight: 700; }
+.c4-shade { opacity: 0.5; }
+.c4-parts + .c4-parts, .c4-sumup { margin-top: 20px; }
+.c4-cp { fill: var(--forward); }
+.c4-cf { fill: var(--backward); }
+.c4-parts .why { white-space: nowrap; }

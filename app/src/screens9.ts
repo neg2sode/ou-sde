@@ -64,7 +64,7 @@ export const S13: RScreen = {
     const D2 = `${E}[(${Kt} − N/2)${sup(2)}]`;
     stages(ctx, [
       { say: `Same method, another function. As in Chapter 1, measure from the middle: ${G}(k) = (k − N/2)${sup(2)}. Write x for k − N/2.`,
-        card: `<div class="c2-key sm"><div class="lhs">(Q${GV})${sub('k')} =</div>
+        card: `<div class="c2-key sm"><div class="lhs">(Q${GV})(k) =</div>
           <div class="io"></div><div class="kterm">(N/2 + x) · [(x−1)${sup(2)} − x${sup(2)}]</div><div class="why">down, at rate k</div>
           <div class="io">+</div><div class="kterm">(N/2 − x) · [(x+1)${sup(2)} − x${sup(2)}]</div><div class="why">up, at rate N − k</div>
           <div class="lhs two">= (N/2 + x)(1 − 2x) + (N/2 − x)(1 + 2x)</div><div class="lhs"><b>= N − 4x${sup(2)}</b></div></div>
